@@ -522,11 +522,29 @@ OEISExport[ID_?OEISValidateIDQ, filename_] := Module[{myfileextension = ToLowerC
    ID[n_] := ... before calling OEISbFile, as documented on the OEIS
    wiki), that local definition is used to compute every term up to
    VMax. Otherwise OEISFunction is used first to preload ID[n] with
-   the data available from OEIS. *)
-OEISbFile[ID_?OEISValidateIDQ, VMax_Integer, filename___] := Module[{mybfile, mybfilename, mydata, mymindata, idsymbol, predefinedQ},
+   the data available from OEIS.
+
+   filename may be omitted, or given as a bare name with no directory
+   component (e.g. "b000045.txt") -- either way, the file is written
+   next to the current notebook (NotebookDirectory[]) when evaluated
+   from a front end, so it lands where a notebook user expects instead
+   of wherever the kernel's working directory happens to be. A
+   filename that already includes a directory (relative or absolute)
+   is always honored as given, and outside a front end (e.g. under
+   wolframscript) an omitted/bare filename falls back to the kernel's
+   working directory, exactly as before. *)
+OEISbFile[ID_?OEISValidateIDQ, VMax_Integer, filename___] := Module[{mybfile, mybfilename, mydata, mymindata, idsymbol, predefinedQ, givenName, nbDir},
   mymindata = OEISImport[ID, "MinData"];
   If[!IntegerQ[mymindata], mymindata = 1];
-  If[filename === "Null" || filename === "", mybfilename = OEISURL[ID, URL -> False, bFile -> True], mybfilename = filename];
+  givenName = If[{filename} === {} || {filename} === {"Null"} || {filename} === {""},
+    OEISURL[ID, URL -> False, bFile -> True],
+    First[{filename}]
+  ];
+  nbDir = Quiet[NotebookDirectory[]];
+  mybfilename = If[StringQ[nbDir] && DirectoryName[givenName] === "",
+    FileNameJoin[{nbDir, givenName}],
+    givenName
+  ];
   idsymbol = Symbol[ID];
   predefinedQ = DownValues[Evaluate[idsymbol]] =!= {} || OwnValues[Evaluate[idsymbol]] =!= {};
   If[!predefinedQ, OEISFunction[ID, Output -> False]];

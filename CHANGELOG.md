@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- `OEISbFile`: an omitted or bare (no directory component) `filename`
+  now resolves against `NotebookDirectory[]` when evaluated from a
+  front end, so the b-file is written next to the notebook instead of
+  wherever the kernel's working directory happened to be. A filename
+  that already includes a directory is always honored as given, and
+  outside a front end (e.g. `wolframscript`) the previous
+  working-directory-relative behavior is unchanged.
+
 ## [3.1.0] - 2026-07-21
 
 ### Added
