@@ -2,12 +2,11 @@
 
 <img src="Assets/OEIS-Handbook-cover-art.png" alt="Phyllotaxis plot of OEIS sequence A001615 (Dedekind psi function), plotted live with OEIS.m" width="80" height="80" align="right">
 
-![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)
-![Wolfram Language](https://img.shields.io/badge/Wolfram-Language%2011%2F13%2F14-ff6b6b.svg)
-![Package](https://img.shields.io/badge/Package-OEIS.m-success.svg)
-![Paclet](https://img.shields.io/badge/Paclet-3.1.0-9c27b0.svg)
+[![Version](https://img.shields.io/github/v/release/EnriquePH/OEIS-Mathematica?label=version)](https://github.com/EnriquePH/OEIS-Mathematica/releases/latest)
 [![Mathics offline tests](https://github.com/EnriquePH/OEIS-Mathematica/actions/workflows/mathics-offline.yml/badge.svg)](https://github.com/EnriquePH/OEIS-Mathematica/actions/workflows/mathics-offline.yml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21539225.svg)](https://doi.org/10.5281/zenodo.21539225)
+[![Wolfram Language](https://img.shields.io/badge/Wolfram%20Language-11%2B-ff6b6b)](PacletInfo.wl)
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
+[![Documentation](https://img.shields.io/badge/docs-Jekyll-blue)](https://enriqueph.github.io/OEIS-Mathematica/)
 
 Multipurpose package for using OEIS data from Wolfram Language.
 
