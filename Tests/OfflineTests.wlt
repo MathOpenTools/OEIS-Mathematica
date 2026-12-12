@@ -54,3 +54,64 @@ VerificationTest[
   "b000045.txt",
   TestID -> "OEISURL-bfile-no-url"
 ]
+
+VerificationTest[
+  Quiet[OEISValidateIDQ["A00004a"]],
+  False,
+  TestID -> "OEISValidateIDQ-letter-in-digits"
+]
+
+VerificationTest[
+  Quiet[OEISValidateIDQ["A0000450"]],
+  False,
+  TestID -> "OEISValidateIDQ-too-long"
+]
+
+VerificationTest[
+  Quiet[OEISValidateIDQ["A1+2+3"]],
+  False,
+  TestID -> "OEISValidateIDQ-no-evaluation"
+]
+
+VerificationTest[
+  Quiet[OEISURL["A000045", URL -> 5]],
+  $Failed,
+  TestID -> "OEISURL-non-boolean-option"
+]
+
+VerificationTest[
+  OEIS`Private`OEISParseTerms["-3,0,123456789012345678901234567890"],
+  {-3, 0, 123456789012345678901234567890},
+  TestID -> "OEISParseTerms-big-and-negative"
+]
+
+VerificationTest[
+  OEIS`Private`OEISParseTerms[""],
+  {},
+  TestID -> "OEISParseTerms-empty"
+]
+
+VerificationTest[
+  Quiet[OEIS`Private`OEISParseTerms["1,2,Print[7]"]],
+  {},
+  TestID -> "OEISParseTerms-no-evaluation"
+]
+
+VerificationTest[
+  OEIS`Private`OEISParseOffset["0,4"],
+  0,
+  TestID -> "OEISParseOffset-start-digits"
+]
+
+VerificationTest[
+  OEIS`Private`OEISParseOffset["x,4"],
+  1,
+  TestID -> "OEISParseOffset-malformed"
+]
+
+VerificationTest[
+  MatchQ[OEISTotalNumberOfSequences[URL -> False],
+    _Integer | Missing["NotAvailable"]],
+  True,
+  TestID -> "OEISTotalNumberOfSequences-offline"
+]

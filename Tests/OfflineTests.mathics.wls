@@ -33,6 +33,17 @@ Check1["OEISURL-no-url", OEISURL["A000045", URL -> False], "A000045"];
 Check1["OEISURL-bfile", OEISURL["A000045", bFile -> True], "https://oeis.org/b000045.txt"];
 Check1["OEISURL-bfile-no-url", OEISURL["A000045", URL -> False, bFile -> True], "b000045.txt"];
 
+Check1["OEISValidateIDQ-letter-in-digits", Quiet[OEISValidateIDQ["A00004a"]], False];
+Check1["OEISValidateIDQ-too-long", Quiet[OEISValidateIDQ["A0000450"]], False];
+Check1["OEISValidateIDQ-no-evaluation", Quiet[OEISValidateIDQ["A1+2+3"]], False];
+Check1["OEISURL-non-boolean-option", Quiet[OEISURL["A000045", URL -> 5]], $Failed];
+Check1["OEISParseTerms-big-and-negative", OEIS`Private`OEISParseTerms["-3,0,123456789012345678901234567890"], {-3, 0, 123456789012345678901234567890}];
+Check1["OEISParseTerms-empty", OEIS`Private`OEISParseTerms[""], {}];
+Check1["OEISParseTerms-no-evaluation", Quiet[OEIS`Private`OEISParseTerms["1,2,Print[7]"]], {}];
+Check1["OEISParseOffset-start-digits", OEIS`Private`OEISParseOffset["0,4"], 0];
+Check1["OEISParseOffset-malformed", OEIS`Private`OEISParseOffset["x,4"], 1];
+Check1["OEISTotalNumberOfSequences-offline", MatchQ[OEISTotalNumberOfSequences[URL -> False], _Integer | Missing["NotAvailable"]], True];
+
 Print["Passed: ", passCount, "  Failed: ", failCount];
 
 If[failCount > 0,

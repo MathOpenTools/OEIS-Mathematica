@@ -304,3 +304,15 @@ VerificationTest[
   $Failed,
   TestID -> "OEISCode-no-mathematica-program-fails-cleanly"
 ]
+
+VerificationTest[
+  OEISTotalNumberOfSequences[] > 400000,
+  True,
+  TestID -> "OEISTotalNumberOfSequences-online"
+]
+
+VerificationTest[
+  Module[{b = OEISImport["A000040", "bFile"]}, {Length[b], b[[-1]]}],
+  {10000, {10000, 104729}},
+  TestID -> "OEISImport-bFile-published"
+]

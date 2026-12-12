@@ -42,8 +42,8 @@ BeginPackage["OEIS`"];
 
 OEISServerURL::usage = "Base URL for OEIS.";
 OEISTotalNumberOfSequences::usage =
-  "OEISTotalNumberOfSequences[] returns an estimate of the number " <>
-  "of OEIS sequences.";
+  "OEISTotalNumberOfSequences[] returns the highest A-number in use, " <>
+  "an estimate of the number of OEIS sequences.";
 OEISValidateIDQ::usage =
   "OEISValidateIDQ[ID] checks that the sequence identifier has the " <>
   "expected OEIS format.";
@@ -102,6 +102,7 @@ Define::usage = "Define";
 OEIS::conopen = "Cannot connect to OEIS Server: `1`";
 OEIS::bFile = "Cannot read OEIS data from the official JSON API: `1`";
 OEIS::ID = "`1` is not a valid OEIS ID";
+OEIS::terms = "Ignoring malformed sequence terms returned by OEIS: `1`";
 OEIS::random = "Could not find a valid random sequence after `1` attempts.";
 OEIS::nomath = "No Mathematica program is listed for `1` on OEIS.";
 OEIS::codeparse =
@@ -113,11 +114,19 @@ Begin["`Private`"];
 
 OEISServerURL = "https://oeis.org/";
 
+(* Seconds allowed for one request to OEIS before giving up. *)
+OEISTimeout = 30;
+
+(* True only for the two booleans: Element[x, Booleans] is not a test,
+   it evaluates to True or False (both Symbols) for any x. *)
+OEISBooleanQ[x_] := x === True || x === False;
+
 ClearAll[
   OEISJSONURL, OEISQueryURL, OEISReadJSON, OEISReadJSONQuery,
   OEISReadJSONViaCurl, OEISReadJSONViaCurlQuery, OEISGetResult,
   OEISGetResults, OEISFormatID, OEISEntryAssociation, OEISLookupValue,
-  OEISParseTerms, OEISMakePairs, OEISParseOffset, OEISParseDateTokens,
+  OEISParseTerms, OEISParseInteger, OEISReadbFile, OEISFetchViaCurl,
+  OEISMakePairs, OEISParseOffset, OEISParseDateTokens,
   OEISRequest
 ];
 
@@ -133,11 +142,56 @@ OEISJSONURL[ID_String] := OEISQueryURL["id:" <> ID];
    HTTP client cannot be used (e.g. a broken/mismatched CURLLink on some
    Linux installs), so the package keeps working either way. *)
 OEISReadJSONQuery[query_String] := Module[{result},
-  result = Quiet@Check[Import[OEISQueryURL[query], "JSON"], $Failed];
+  result = Quiet@Check[
+    TimeConstrained[
+      Import[OEISQueryURL[query], "JSON"], OEISTimeout, $Failed
+    ],
+    $Failed
+  ];
   If[result === $Failed, result = OEISReadJSONViaCurlQuery[query]];
   result
 ];
 OEISReadJSON[ID_String] := OEISReadJSONQuery["id:" <> ID];
+
+(* Download a published b-file (lines "n a(n)", "#" comments) and parse
+   it into {n, a(n)} pairs with the same checks as OEISParseTerms, so
+   nothing in it is evaluated. Gives $Failed if it cannot be read. *)
+OEISReadbFile[ID_String] := Module[{url, text, lines, pairs},
+  url = OEISURL[ID, bFile -> True];
+  text = Quiet@Check[
+    TimeConstrained[Import[url, "Text"], OEISTimeout, $Failed],
+    $Failed
+  ];
+  If[!StringQ[text], text = OEISFetchViaCurl[url]];
+  If[!StringQ[text], Return[$Failed]];
+  lines = Select[
+    StringTrim /@ StringSplit[text, "\n"],
+    # =!= "" && !StringStartsQ[#, "#"] &
+  ];
+  pairs = StringSplit /@ lines;
+  If[pairs === {} || !AllTrue[pairs,
+      Length[#] >= 2 &&
+        AllTrue[Take[#, 2], StringMatchQ[#, RegularExpression["-?[0-9]+"]] &] &
+    ],
+    Return[$Failed]
+  ];
+  Map[OEISParseInteger, Take[#, 2] & /@ pairs, {2}]
+];
+
+(* Fetch any OEIS URL as text with the system curl, for when
+   Mathematica's own HTTP client fails (see OEISReadJSONViaCurlQuery). *)
+OEISFetchViaCurl[url_String] := Module[{proc},
+  proc = Quiet@Check[
+    RunProcess[{
+      "bash", "-c",
+      "unset LD_LIBRARY_PATH; exec curl -sSfL --max-time \"$2\" \"$1\"",
+      "curl-oeis", url, ToString[OEISTimeout]
+    }],
+    $Failed
+  ];
+  If[proc === $Failed || proc["ExitCode"] =!= 0, $Failed,
+    proc["StandardOutput"]]
+];
 
 OEISReadJSONViaCurlQuery[query_String] := Module[{proc},
   (* Mathematica prepends its own bundled libraries to LD_LIBRARY_PATH,
@@ -146,8 +200,8 @@ OEISReadJSONViaCurlQuery[query_String] := Module[{proc},
   proc = Quiet@Check[
     RunProcess[{
       "bash", "-c",
-      "unset LD_LIBRARY_PATH; exec curl -sS --max-time 20 \"$1\"",
-      "curl-oeis", OEISQueryURL[query]
+      "unset LD_LIBRARY_PATH; exec curl -sS --max-time \"$2\" \"$1\"",
+      "curl-oeis", OEISQueryURL[query], ToString[OEISTimeout]
     }],
     $Failed
   ];
@@ -186,22 +240,33 @@ OEISLookupValue[entry_, names_List] := Module[{values},
   If[Length[values] > 0, First[values], Missing["NotFound"]]
 ];
 
-(* Convert the raw terms returned by OEIS into a list of numeric values. *)
-OEISParseTerms[raw_] := Module[{value = raw},
+(* Convert the raw terms returned by OEIS into a list of integers. The
+   OEIS "data" field is a comma-separated string of integers; each term
+   is checked to be an optionally signed run of digits and converted
+   with FromDigits, so no text from the server is ever evaluated and big
+   integers keep their exact value. Malformed data gives {} and a
+   message. *)
+OEISParseTerms[raw_] := Module[{value = raw, tokens},
   If[MissingQ[value] || value === $Failed || value === "", Return[{}]];
-  If[ListQ[value], value = value];
-  If[AssociationQ[value], value = Lookup[value, "data", value]];
-  value = ToString[value];
-  value = StringReplace[value, {
-    "[" -> "", "]" -> "", "{" -> "", "}" -> "", "(" -> "", ")" -> "",
-    " " -> "", "\n" -> "", "\r" -> "", "\t" -> ""
-  }];
-  value = StringReplace[value, ";" -> ","];
-  If[StringMatchQ[value, RegularExpression["^\\s*$"]], Return[{}]];
-  value = StringSplit[value, ","];
-  value = DeleteCases[value, ""];
-  If[Length[value] == 0, Return[{}]];
-  ToExpression[value]
+  If[AssociationQ[value], value = Lookup[value, "data", ""]];
+  If[ListQ[value] && VectorQ[value, IntegerQ], Return[value]];
+  value = If[ListQ[value],
+    StringRiffle[ToString /@ Flatten[value], ","],
+    ToString[value]
+  ];
+  tokens = StringSplit[value, RegularExpression["[\\s,;]+"]];
+  If[tokens === {}, Return[{}]];
+  If[!AllTrue[tokens, StringMatchQ[#, RegularExpression["-?[0-9]+"]] &],
+    Message[OEIS::terms, StringTake[value, UpTo[60]]];
+    Return[{}]
+  ];
+  OEISParseInteger /@ tokens
+];
+
+(* An optionally signed string of digits to an exact integer. *)
+OEISParseInteger[token_String] := If[StringStartsQ[token, "-"],
+  -FromDigits[StringDrop[token, 1]],
+  FromDigits[token]
 ];
 
 (* Build the standard {n, value} pairs used by the package. *)
@@ -213,9 +278,11 @@ OEISMakePairs[terms_List, offset_Integer: 1] :=
 OEISParseOffset[raw_] := Module[{value = raw, first},
   If[MissingQ[value] || value === $Failed, Return[1]];
   If[IntegerQ[value], Return[value]];
-  first = First[StringSplit[ToString[value], ","], "1"];
-  value = Quiet@Check[ToExpression[first], 1];
-  If[IntegerQ[value], value, 1]
+  first = StringTrim[First[StringSplit[ToString[value], ","], "1"]];
+  If[StringMatchQ[first, RegularExpression["-?[0-9]+"]],
+    OEISParseInteger[first],
+    1
+  ]
 ];
 
 (* OEIS reports dates as ISO-8601 timestamps (e.g. "1991-04-30T03:00:00-04:00");
@@ -293,32 +360,33 @@ OEISRequest[ID_String] := Module[{json, result},
 
 Options[OEISTotalNumberOfSequences] = {URL -> True};
 
-(* Return an estimate of the number of OEIS sequences when possible. *)
+(* OEIS numbers its sequences consecutively, so the highest A-number in
+   use (that of the newest sequences, keyword "new" sorted by creation)
+   estimates how many there are. Asked once per session and only on
+   demand, not when the package loads. URL -> False never connects: it
+   gives the value already found in this session, or Missing. *)
 OEISTotalNumberOfSequences[OptionsPattern[OEISTotalNumberOfSequences]] :=
- OEISTotalNumberOfSequences[OptionsPattern[OEISTotalNumberOfSequences]] =
-  Module[{urlQ, json, defaultvalue = 20000},
+  Module[{urlQ, json, numbers},
     urlQ = OptionValue[URL];
-    If[Head[Element[urlQ, Booleans]] === Symbol,
-      If[!urlQ, Return[defaultvalue]];
-      json = Quiet@Check[OEISReadJSON["A000001"], $Failed];
-      If[json === $Failed,
-        Message[OEIS::conopen, OEISServerURL]; Return[defaultvalue]
-      ];
-      Return[defaultvalue]
-      ,
-      Message[General::opttf, "URL", 1];
-      Return[$Failed]
-    ]
+    If[!OEISBooleanQ[urlQ],
+      Message[General::opttf, "URL", urlQ]; Return[$Failed]
+    ];
+    If[IntegerQ[OEISSequenceCount], Return[OEISSequenceCount]];
+    If[!urlQ, Return[Missing["NotAvailable"]]];
+    json = OEISReadJSONQuery["keyword:new&sort=created"];
+    numbers = Select[
+      Lookup[OEISGetResults[json], "number", Nothing], IntegerQ
+    ];
+    If[json === $Failed || numbers === {},
+      Message[OEIS::conopen, OEISServerURL]; Return[$Failed]
+    ];
+    OEISSequenceCount = Max[numbers]
   ];
-
-OEISTotalNumberOfSequences[];
 
 (* Validate that the supplied identifier has the canonical OEIS shape,
    such as A000045. *)
-OEISValidateIDQ[ID_String] := Module[{idNumber, ok},
-  idNumber = Quiet@Check[ToExpression[StringDrop[ID, 1]], $Failed];
-  ok = StringLength[ID] === 7 && StringTake[ID, 1] === "A" &&
-    NumberQ[idNumber];
+OEISValidateIDQ[ID_String] := Module[{ok},
+  ok = StringMatchQ[ID, RegularExpression["A[0-9]{6}"]];
   If[!ok, Message[OEIS::ID, ID]];
   ok
 ];
@@ -370,8 +438,7 @@ OEISImport[ID_?OEISValidateIDQ, element_ : "Data"] := Module[
       $Failed,
 
     element === "bFile",
-      result = OEISImport[ID, "Data"];
-      If[result === $Failed || result === {}, $Failed, result],
+      OEISReadbFile[ID],
 
     element === "Offset" || element === "MinData",
       offset = OEISParseOffset[
@@ -491,11 +558,11 @@ OEISURL[ID_?OEISValidateIDQ, OptionsPattern[OEISURL]] := Module[
   {urlQ, bfileQ, url = "", result = "", myid = ID},
   urlQ = OptionValue[URL];
   bfileQ = OptionValue[bFile];
-  If[!(Head[Element[bfileQ, Booleans]] === Symbol),
+  If[!OEISBooleanQ[bfileQ],
     Message[General::opttf, "bFile", bfileQ];
     Return[$Failed]
   ];
-  If[!(Head[Element[urlQ, Booleans]] === Symbol),
+  If[!OEISBooleanQ[urlQ],
     Message[General::opttf, "URL", urlQ];
     Return[$Failed]
   ];
@@ -509,28 +576,30 @@ Options[OEISFunction] = {AddHelp -> True, bFile -> True, Output -> True};
 
 (* Create a function with the OEIS ID and preload the retrieved values. *)
 OEISFunction[ID_?OEISValidateIDQ, OptionsPattern[OEISFunction]] := Module[
-  {descriptionloaded, dataloaded, bfileloaded, bfileQ, addhelpQ, outputQ},
+  {descriptionloaded, dataloaded, bfileloaded, bfileQ, addhelpQ, outputQ,
+   idHeld},
   addhelpQ = OptionValue[AddHelp];
   bfileQ = OptionValue[bFile];
   outputQ = OptionValue[Output];
-  If[!(Head[Element[addhelpQ, Booleans]] === Symbol),
+  If[!OEISBooleanQ[addhelpQ],
     Message[General::opttf, "AddHelp", addhelpQ]; Return[$Failed]
   ];
-  If[!(Head[Element[bfileQ, Booleans]] === Symbol),
+  If[!OEISBooleanQ[bfileQ],
     Message[General::opttf, "bFile", bfileQ]; Return[$Failed]
   ];
-  If[!(Head[Element[outputQ, Booleans]] === Symbol),
+  If[!OEISBooleanQ[outputQ],
     Message[General::opttf, "Output", outputQ]; Return[$Failed]
   ];
 
   descriptionloaded = Quiet[OEISImport[ID, "Description"]];
   If[descriptionloaded === $Failed || descriptionloaded === "",
     Return[$Failed],
+    (* The symbol named ID, held so that any value it already has is
+       not evaluated; ID has passed OEISValidateIDQ, so it is always a
+       plain symbol name. *)
+    idHeld = ToExpression[ID, InputForm, Hold];
     If[addhelpQ,
-      ToExpression[
-        ID <> "::usage=\"" <>
-        StringReplace[descriptionloaded, "\"" -> "\\\""] <> "\";"
-      ]
+      idHeld /. Hold[sym_] :> (sym::usage = descriptionloaded)
     ];
     If[bfileQ,
       bfileloaded = Quiet[OEISImport[ID, "bFile"]],
@@ -540,14 +609,7 @@ OEISFunction[ID_?OEISValidateIDQ, OptionsPattern[OEISFunction]] := Module[
       dataloaded = OEISImport[ID, "Data"],
       dataloaded = bfileloaded
     ];
-    Scan[
-      With[{id = ID, n = #[[1]], v = #[[2]]},
-        ToExpression[
-          id <> "[" <> ToString[n] <> "] = " <> ToString[v] <> ";"
-        ]
-      ] &,
-      dataloaded
-    ];
+    idHeld /. Hold[sym_] :> Scan[(sym[#[[1]]] = #[[2]]) &, dataloaded];
     If[outputQ,
       Print[ID, "(n): ", descriptionloaded];
       Print["Link-1: ", Hyperlink[OEISURL[ID]]];
@@ -606,10 +668,10 @@ OEISCode[ID_?OEISValidateIDQ, OptionsPattern[OEISCode]] := Module[
 
   defineQ = OptionValue[Define];
   outputQ = OptionValue[Output];
-  If[!(Head[Element[defineQ, Booleans]] === Symbol),
+  If[!OEISBooleanQ[defineQ],
     Message[General::opttf, "Define", defineQ]; Return[$Failed]
   ];
-  If[!(Head[Element[outputQ, Booleans]] === Symbol),
+  If[!OEISBooleanQ[outputQ],
     Message[General::opttf, "Output", outputQ]; Return[$Failed]
   ];
 

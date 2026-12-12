@@ -36,6 +36,25 @@ All notable changes to this project are documented here. The format follows
   string without evaluating it at all.
 
 ### Fixed
+- `OEISValidateIDQ`: checks the ID with a regular expression (`A` and six
+  digits) instead of evaluating its digits with `ToExpression`.
+- Sequence terms and offsets are parsed as signed digit strings with
+  `FromDigits`: nothing returned by OEIS is evaluated, big integers stay
+  exact, and malformed data gives `{}` with the `OEIS::terms` message.
+- `OEISTotalNumberOfSequences`: returns the highest A-number in use
+  (about 403,000 in December 2026) instead of a fixed 20000, asks OEIS
+  only when called (loading the package no longer connects), and
+  `URL -> False` never connects.
+- `OEISImport[id, "bFile"]` and `OEISFunction` with `bFile -> True`
+  download the published b-file (e.g. 10,000 primes for A000040)
+  instead of repeating the JSON data.
+- Boolean options (`URL`, `bFile`, `AddHelp`, `Output`, `Define`) reject
+  values other than `True` and `False`: the `Element[x, Booleans]` test
+  accepted anything.
+- `OEISFunction` defines the values and the usage message on the
+  symbol directly, without building code as text.
+- Requests to OEIS time out after 30 seconds, and the curl fallback
+  follows redirects.
 - `OEISbFile`: an omitted or bare (no directory component) `filename`
   now resolves against `NotebookDirectory[]` when evaluated from a
   front end, so the b-file is written next to the notebook instead of
