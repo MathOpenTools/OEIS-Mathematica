@@ -2,11 +2,11 @@
 
 <img src="Assets/OEIS-Handbook-cover-art.png" alt="Phyllotaxis plot of OEIS sequence A001615 (Dedekind psi function), plotted live with OEIS.m" width="80" height="80" align="right">
 
-[![Version](https://img.shields.io/github/v/release/EnriquePH/OEIS-Mathematica?label=version)](https://github.com/EnriquePH/OEIS-Mathematica/releases/latest)
-[![Mathics offline tests](https://github.com/EnriquePH/OEIS-Mathematica/actions/workflows/mathics-offline.yml/badge.svg)](https://github.com/EnriquePH/OEIS-Mathematica/actions/workflows/mathics-offline.yml)
+[![Version](https://img.shields.io/github/v/release/oeistools/OEIS-Mathematica?label=version)](https://github.com/oeistools/OEIS-Mathematica/releases/latest)
+[![Mathics offline tests](https://github.com/oeistools/OEIS-Mathematica/actions/workflows/mathics-offline.yml/badge.svg)](https://github.com/oeistools/OEIS-Mathematica/actions/workflows/mathics-offline.yml)
 [![Wolfram Language](https://img.shields.io/badge/Wolfram%20Language-11%2B-ff6b6b)](PacletInfo.wl)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
-[![Documentation](https://img.shields.io/badge/docs-Jekyll-blue)](https://enriqueph.github.io/OEIS-Mathematica/)
+[![Documentation](https://img.shields.io/badge/docs-Jekyll-blue)](https://oeistools.github.io/OEIS-Mathematica/)
 
 Multipurpose package for using OEIS data from Wolfram Language.
 
@@ -34,7 +34,7 @@ dates and export data in several formats such as BibTeX, HTML or plain text.
 **As a paclet** (recommended, WL 12.1+):
 
 ```wl
-PacletInstall["https://github.com/EnriquePH/OEIS-Mathematica/releases/latest/download/OEIS-3.1.0.paclet"]
+PacletInstall["https://github.com/oeistools/OEIS-Mathematica/releases/latest/download/OEIS-3.1.0.paclet"]
 Needs["OEIS`"]
 ```
 
@@ -89,8 +89,8 @@ Engine -- any of the [Install](#install) methods above.
 ## Tutorial
 
 A full walkthrough with real, verified output is available at
-[EnriquePH.github.io/OEIS-Mathematica](https://enriqueph.github.io/OEIS-Mathematica/)
-and as a [Function Index](https://enriqueph.github.io/OEIS-Mathematica/functions.html).
+[oeistools.github.io/OEIS-Mathematica](https://oeistools.github.io/OEIS-Mathematica/)
+and as a [Function Index](https://oeistools.github.io/OEIS-Mathematica/functions.html).
 The runnable, plain-script source for that tutorial is [test/OEISTutorial.wl](test/OEISTutorial.wl):
 
 ```
@@ -146,7 +146,7 @@ OEISImport["A000045", "Description"]
 - OEISRandom
 - OEISSequence
 
-See the [Function Index](https://enriqueph.github.io/OEIS-Mathematica/functions.html)
+See the [Function Index](https://oeistools.github.io/OEIS-Mathematica/functions.html)
 for full signatures, options and links to each reference page.
 
 ## Testing
@@ -190,7 +190,7 @@ GitHub web UI) after cutting the release.
 
 - Paclet source: `PacletInfo.wl`, `Kernel/`
 - Backward-compatible loader: `OEIS.m`
-- Documentation: `README.md`, [GitHub Pages tutorial](https://enriqueph.github.io/OEIS-Mathematica/), `Documentation/`
+- Documentation: `README.md`, [GitHub Pages tutorial](https://oeistools.github.io/OEIS-Mathematica/), `Documentation/`
 - Tests: `Tests/`
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - License: [LICENSE](LICENSE)

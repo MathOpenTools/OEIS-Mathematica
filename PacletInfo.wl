@@ -10,7 +10,7 @@ PacletObject[<|
   "WolframVersion" -> "12.1+",
   "Icon" -> "Assets/Icon.png",
   "Keywords" -> {"OEIS", "integer sequences", "number theory", "b-file"},
-  "URL" -> "https://github.com/EnriquePH/OEIS-Mathematica",
+  "URL" -> "https://github.com/oeistools/OEIS-Mathematica",
   "Extensions" -> {
     {
       "Kernel",

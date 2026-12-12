@@ -7,8 +7,8 @@ authors:
     given-names: Enrique
 version: "3.1.0"
 date-released: "2026-07-21"
-url: "https://github.com/EnriquePH/OEIS-Mathematica"
-repository-code: "https://github.com/EnriquePH/OEIS-Mathematica"
+url: "https://github.com/oeistools/OEIS-Mathematica"
+repository-code: "https://github.com/oeistools/OEIS-Mathematica"
 license: "GPL-3.0"
 keywords:
   - OEIS
