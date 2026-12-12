@@ -264,7 +264,7 @@ OEISParseTerms[raw_] := Module[{value = raw, tokens},
 ];
 
 (* An optionally signed string of digits to an exact integer. *)
-OEISParseInteger[token_String] := If[StringStartsQ[token, "-"],
+OEISParseInteger[token_String] := If[StringTake[token, 1] === "-",
   -FromDigits[StringDrop[token, 1]],
   FromDigits[token]
 ];
@@ -278,7 +278,8 @@ OEISMakePairs[terms_List, offset_Integer: 1] :=
 OEISParseOffset[raw_] := Module[{value = raw, first},
   If[MissingQ[value] || value === $Failed, Return[1]];
   If[IntegerQ[value], Return[value]];
-  first = StringTrim[First[StringSplit[ToString[value], ","], "1"]];
+  first = StringSplit[ToString[value], ","];
+  first = If[first === {}, "1", StringTrim[first[[1]]]];
   If[StringMatchQ[first, RegularExpression["-?[0-9]+"]],
     OEISParseInteger[first],
     1
