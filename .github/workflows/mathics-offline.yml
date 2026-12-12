@@ -36,7 +36,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install Mathics3
-        run: pip install Mathics3
+        run: pip install Mathics3 packaging
 
       - name: Run offline tests
         run: |
