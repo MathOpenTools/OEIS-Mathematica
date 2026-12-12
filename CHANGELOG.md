@@ -7,6 +7,9 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- `Handbook/`: the Quarto sources of the OEIS.m Handbook (book and PDF;
+  `quarto render` in `Handbook/`), now versioned with the package; the cover
+  art is `Assets/OEIS-Handbook-cover-art.png`.
 - README/`docs/index.md`: documented using `OEIS.m` under
   [Mathics3](https://mathics.org) (`pip install Mathics3`, no Wolfram
   Engine license needed) -- verified directly against Mathics3 10.0.1

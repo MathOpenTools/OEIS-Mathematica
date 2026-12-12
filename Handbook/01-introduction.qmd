@@ -1,0 +1,33 @@
+# Introduction & Features
+
+OEIS.m is a multipurpose Wolfram Language package for working with data from the [On-Line Encyclopedia of Integer Sequences](https://oeis.org/). It talks directly to the official OEIS JSON API instead of scraping HTML pages, and goes well beyond simple lookup — search, cross-references, citations, structured data and a lazy sequence object.
+
+The package exposes utilities to retrieve sequence descriptions, values, authors and dates; search OEIS by text or by a sequence of numbers; discover related sequences and graph them; and export data in several formats — BibTeX, HTML, MediaWiki, plain text and more.
+
+## What's inside
+
+- Access to OEIS sequence metadata through the **official JSON API** — no HTML scraping.
+- Compatible with **Wolfram Language 11, 13 and 14** (paclet installation needs 12.1+).
+- **One network fetch per sequence per session**, however many pieces of data you ask for: every lookup is routed through a single, session-memoized `OEISRequest`.
+- **Search** OEIS by free text or by a sequence of numbers, not just by ID.
+- A lazy **`OEISSequence`** object with `Plot`, `Values`, `Formula`, `Keywords` and more as properties.
+- `OEISbFile` can use a locally defined `id[n_] := ...` to compute b-file terms *beyond* what OEIS has published — documented on the package's [OEIS wiki page](https://oeis.org/wiki/User:Enrique_P%C3%A9rez_Herrero/OEIS_Package).
+
+::: {.callout-note}
+## Paclet packaging
+The repository ships as an installable Wolfram Language **paclet** (`PacletInfo.wl`, `Kernel/`), while `OEIS.m` at the repo root remains a thin backward-compatible loader — so `Get["OEIS.m"]` keeps working exactly as before.
+:::
+
+## Project layout
+
+| Path | Purpose |
+|---|---|
+| `PacletInfo.wl`, `Kernel/` | Paclet source |
+| `OEIS.m` | Backward-compatible loader for the legacy `Get[...]` workflow |
+| `README.md`, `docs/` | Documentation and this handbook's source material |
+| `Tests/`, `test/` | `VerificationTest` suite and the runnable plain-script tutorial |
+| `Benchmarks/` | Timing of the package's core operations |
+| `CHANGELOG.md` | Version history |
+| `LICENSE` | GNU General Public License v3.0 |
+
+: {tbl-colwidths="[35,65]"}

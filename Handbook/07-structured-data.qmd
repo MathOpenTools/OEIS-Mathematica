@@ -1,0 +1,43 @@
+# Structured Data, Citations & the Sequence Object {#sec-structured-data}
+
+Everything in this chapter reads from the same cached entry `OEISRequest` already fetched — mixing these calls with plain `OEISImport` calls for the same ID still costs exactly one network round-trip.
+
+## The full entry as an Association
+
+`OEISImport[ID, "Entry"]` bundles every element into one Association. `OEISData[ID]` is a thin wrapper around it, e.g. for `Dataset[OEISData[ID]]`:
+
+```wl
+Keys[OEISData["A000045"]]
+(* {"ID", "Description", "Author", "Date", "Offset", "Data", "Formula"} *)
+```
+
+## Citations without a file
+
+`OEISCitation[ID, format]` returns a citation string directly — `OEISExport`'s `.bib`/`.wiki` output is built from this, verified byte-identical:
+
+```wl
+OEISCitation["A000045", "Wiki"]
+(* "* {{oeis|A000045}}: Fibonacci numbers: F(n) = F(n-1) + F(n-2)..." *)
+```
+
+## The `OEISSequence` object
+
+`OEISSequence[ID]` is a lazy object wrapping one ID: nothing is fetched until a property is actually accessed.
+
+```wl
+seq = OEISSequence["A000045"];
+seq["Values"][[1 ;; 10]]
+(* {0, 1, 1, 2, 3, 5, 8, 13, 21, 34} *)
+```
+
+`"Values"` gives just the a(n) values, unlike `"Data"`, which pairs them with n. `"Keywords"` gives OEIS's own classification keywords:
+
+```wl
+seq["Keywords"]
+(* {"nonn", "core", "nice", "easy", "hear", "changed"} *)
+```
+
+::: {.callout-tip}
+## Every property
+`"Values"`, `"Data"`, `"Plot"`, `"Description"`, `"Author"`, `"Date"`, `"Offset"`, `"Formula"`, `"Keywords"`, `"References"` (literature references, distinct from `"Related"`'s cross-references to other sequences), `"Related"`, `"Graph"`, `"Citation"`, `"URL"` and `"Entry"`.
+:::

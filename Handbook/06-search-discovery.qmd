@@ -1,0 +1,51 @@
+# Search & Discovery
+
+OEIS.m isn't limited to fetching a sequence you already know the ID of. Every example below is real, verified output from the live API.
+
+## Search by free text
+
+`OEISSearch[text]` hits the same JSON endpoint `OEISImport` uses for ID lookup, just with a different query, and returns up to 10 results (OEIS's default page size) as a list of Entry Associations.
+
+```wl
+OEISSearch["prime gaps"][[1]]["ID"]
+(* "A001223" *)
+```
+
+## Search by a sequence of numbers
+
+Give it the terms you already have, and OEIS finds the sequence for you:
+
+```wl
+First[OEISSearch[{1, 1, 2, 3, 5, 8, 13}]]["ID"]
+(* "A000045" *)
+```
+
+## Related sequences
+
+`OEISRelated[ID]` parses the IDs OEIS cross-references from the entry's `"xref"` field (its "Cf. A000032, ..." comments):
+
+```wl
+OEISRelated["A000045"][[1 ;; 5]]
+(* {"A001622", "A039834", "A001519", "A001906", "A001690"} *)
+```
+
+A000045 (Fibonacci) is a well-connected sequence — OEIS cross-references **89** related sequences from its entry.
+
+## Graph of related sequences
+
+`OEISGraph[ID]` returns a `Graph` of ID and the sequences `OEISRelated` finds for it, star-shaped around ID — built from the one fetch `OEISRelated` already makes, no extra network call per related sequence:
+
+```wl
+g = OEISGraph["A000045"];
+{VertexCount[g], EdgeCount[g]}
+(* {90, 89} *)
+```
+
+## A random sequence
+
+OEIS has no dedicated random-sequence endpoint, so `OEISRandom[]` picks a random A-number in a generously padded range and retries on a miss (a withdrawn/merged/not-yet-assigned number):
+
+```wl
+Keys[OEISRandom[]]
+(* {"ID", "Description", "Author", "Date", "Offset", "Data", "Formula"} *)
+```

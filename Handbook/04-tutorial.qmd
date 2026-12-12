@@ -1,0 +1,133 @@
+# Step-by-Step Tutorial
+
+Every example below was run against the live OEIS JSON API with `wolframscript` — the printed output is real, not illustrative. The runnable source lives at [test/OEISTutorial.wl](https://github.com/oeistools/OEIS-Mathematica/blob/main/test/OEISTutorial.wl) and doubles as an integration test:
+
+```sh
+wolframscript -file test/OEISTutorial.wl
+```
+
+## Load the package
+
+```wl
+Needs["OEIS`"]
+```
+
+Or place `OEIS.m` on your `$Path`, or `Get` it directly with `Get["/path/to/OEIS.m"]`.
+
+## Validate an OEIS identifier
+
+`OEISValidateIDQ` checks that a string has the canonical `A` + 6-digit shape used by OEIS.
+
+```wl
+OEISValidateIDQ["A000045"]
+(* True *)
+```
+
+## Build the sequence URL
+
+```wl
+OEISURL["A000045"]
+(* "https://oeis.org/A000045" *)
+```
+
+Pass `bFile -> True` to get the b-file URL instead:
+
+```wl
+OEISURL["A000045", bFile -> True]
+(* "https://oeis.org/b000045.txt" *)
+```
+
+## Retrieve a sequence's description
+
+```wl
+OEISImport["A000045", "Description"]
+(* "Fibonacci numbers: F(n) = F(n-1) + F(n-2) with F(0) = 0 and F(1) = 1." *)
+```
+
+## Retrieve the terms of a sequence
+
+`OEISImport[ID, "Data"]` returns `{n, a(n)}` pairs, correctly offset to the sequence's actual starting index (A000045 starts at n = 0, not n = 1):
+
+```wl
+OEISImport["A000045", "Data"][[1 ;; 5]]
+(* {{0, 0}, {1, 1}, {2, 1}, {3, 2}, {4, 3}} *)
+```
+
+## Inspect the available range
+
+```wl
+{OEISImport["A000045", "MinData"], OEISImport["A000045", "MaxData"]}
+(* {0, 40} *)
+```
+
+## Materialize a function from a sequence
+
+`OEISFunction` defines `A000045[n]` in your session, preloaded with real data, and prints a short report:
+
+```wl
+OEISFunction["A000045"]
+```
+```text
+A000045(n): Fibonacci numbers: F(n) = F(n-1) + F(n-2) with F(0) = 0 and F(1) = 1.
+Link-1: https://oeis.org/A000045
+Link-2: https://oeis.org/b000045.txt
+Help Added: True
+Loaded data from bFile: True
+Loaded data from Sequence: False
+Data available: Table of n, A000045(n) for n=0..40
+```
+
+```wl
+A000045[10]
+(* 55 *)
+```
+
+## Reuse OEIS's own Mathematica code
+
+`OEISCode[id]` retrieves the Mathematica program OEIS lists for `id` --- separate from the multi-language "program" field on the sequence's OEIS page --- and defines it in the current session under the name `id`, the same as copying that code and pasting it into a notebook yourself, just automated. Unlike every other function in this package, it runs third-party, community-submitted code, not data from the official JSON API, so it prints the code before running it by default:
+
+```wl
+OEISCode["A000108"]
+```
+```text
+OEIS Mathematica program for A000108:
+Table[(2*n)!/(n!*(n + 1)!), {n, 0, 20}]
+```
+
+```wl
+A000108
+(* {1, 1, 2, 5, 14, 42, 132, 429, 1430, 4862, 16796, ...} the Catalan numbers *)
+```
+
+When OEIS lists several alternative programs for the same sequence, only the first is used, extracted structurally so the others are never evaluated. OEIS's own convention names the sequence function `a` (as in `a(n)`); that token is renamed to `id` throughout, so a genuine `a[n_] := ...` definition on OEIS becomes a real, callable `id[n]` here. Pass `Define -> False` to fetch and return the renamed source as a string without evaluating it at all, or `Output -> False` to skip printing it.
+
+## Export data and citations
+
+`OEISExport` picks the output format from the file extension. Every `OEISExport`/`OEISImport` function also accepts a *list* of IDs to batch-process several sequences at once.
+
+**Wolfram help stub (`.m`):**
+
+```wl
+OEISExport["A000045", "A000045.m"]
+```
+```text
+A000045::usage="A000045[n]: Fibonacci numbers: F(n) = F(n-1) + F(n-2) with F(0) = 0 and F(1) = 1.";
+```
+
+**BibTeX citation (`.bib`):**
+
+```wl
+OEISExport["A000045", "A000045.bib"]
+```
+```bibtex
+@MISC{oeisA000045,
+AUTHOR={_N. J. A. Sloane_, 1964},
+TITLE={The {O}n-{L}ine {E}ncyclopedia of {I}nteger {S}equences},
+HOWPUBLISHED={\href{https://oeis.org/A000045}{A000045}},
+MONTH={Apr},
+YEAR={1991},
+NOTE={Fibonacci numbers: F(n) = F(n-1) + F(n-2) with F(0) = 0 and F(1) = 1.}
+}
+```
+
+**HTML citation (`.html`) and MediaWiki citation (`.wiki`)** work the same way — just change the extension.

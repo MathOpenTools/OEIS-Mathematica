@@ -1,0 +1,11 @@
+# Preface {.unnumbered}
+
+![Phyllotaxis plot of A001615, the Dedekind psi function, plotted live with `OEISImport["A001615", "Data"]`](../Assets/OEIS-Handbook-cover-art.png){width=55%}
+
+OEIS.m is a Wolfram Language package for working with data from the [On-Line Encyclopedia of Integer Sequences](https://oeis.org/) through its official JSON API: retrieving sequence data, searching, discovering related sequences, generating citations, and writing b-files. Version 3.1.0 adds search, cross-references, structured data, and a lazy `OEISSequence` object on top of the original lookup/export functionality.
+
+This handbook is a practical, example-driven walkthrough. Every code example in it was run against the live OEIS JSON API or the package's own test suite — the output shown is real, not illustrative.
+
+* **Repository:** [github.com/oeistools/OEIS-Mathematica](https://github.com/oeistools/OEIS-Mathematica)
+* **License:** GNU General Public License v3.0
+* **DOI:** [10.5281/zenodo.21539225](https://doi.org/10.5281/zenodo.21539225)

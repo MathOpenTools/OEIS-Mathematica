@@ -1,0 +1,37 @@
+# Worked Example — Fibonacci End to End
+
+A single self-contained script that validates an ID, loads it as a callable function, prints a summary, and exports both a help stub and a citation. Mirrors [test/OEISTutorial.wl](https://github.com/oeistools/OEIS-Mathematica/blob/main/test/OEISTutorial.wl).
+
+```wl
+(* Load the package *)
+Needs["OEIS`"];
+
+id = "A000045";
+
+(* 1. Validate *)
+If[Not@OEISValidateIDQ[id],
+  Print["Invalid OEIS id: ", id]; Abort[]];
+
+(* 2. Materialize A000045[n] preloaded with real data *)
+OEISFunction[id];
+
+(* 3. Use it like any other function *)
+Print["First 10 terms: ", Table[A000045[n], {n, 0, 9}]];
+Print["F(20) = ", A000045[20]];
+
+(* 4. Export a help stub and a BibTeX citation *)
+OEISExport[id, id <> ".m"];
+OEISExport[id, id <> ".bib"];
+```
+
+**Console output:**
+
+```text
+First 10 terms: {0, 1, 1, 2, 3, 5, 8, 13, 21, 34}
+F(20) = 6765
+```
+
+::: {.callout-tip}
+## Beyond published data
+If you define your own `id[n_] := ...` in the session *before* calling `OEISbFile`, it will use that definition to compute every term up to `VMax` — not just the range OEIS has already published. See the [OEIS wiki page](https://oeis.org/wiki/User:Enrique_P%C3%A9rez_Herrero/OEIS_Package) for a worked b-file example.
+:::

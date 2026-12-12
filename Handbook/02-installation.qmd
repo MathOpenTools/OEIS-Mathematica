@@ -1,0 +1,36 @@
+# Installation
+
+## Option A — As a paclet (recommended, WL 12.1+)
+
+```wl
+PacletInstall[
+  "https://github.com/oeistools/OEIS-Mathematica/releases/latest/" <>
+  "download/OEIS-3.1.0.paclet"
+]
+Needs["OEIS`"]
+```
+
+## Option B — From a local clone, without installing
+
+```wl
+PacletDirectoryLoad["/path/to/OEIS-Mathematica"]
+Needs["OEIS`"]
+```
+
+## Option C — Legacy `Get`
+
+For older Wolfram Language versions, or as a single-file drop-in. This keeps working exactly as it always has:
+
+```wl
+Get["/path/to/OEIS-Mathematica/OEIS.m"]
+```
+
+::: {.callout-warning}
+## Known environment quirk — Linux
+If `Import`/`URLFetch` fail with `curlLink_initialize was not loaded` or `OEIS::conopen` even though the network is reachable, your Wolfram Engine's bundled `libcurllink.so` is likely incompatible with the system's OpenSSL (common on older Mathematica installs paired with a modern Linux distro). OEIS.m already works around this: it automatically falls back to the system's `curl` binary (with `LD_LIBRARY_PATH` cleared) whenever the built-in HTTP client fails.
+:::
+
+::: {.callout-note}
+## A second gotcha worth knowing
+``Needs["OEIS`"]`` resolves via Wolfram's normal context search, which can be shadowed by an older copy of `OEIS.wl` sitting in `~/.Mathematica/Applications` from earlier experimentation — it will silently load instead of the version you just installed. If functions seem to be missing that this handbook says exist, check for a stray copy there before assuming something is broken.
+:::

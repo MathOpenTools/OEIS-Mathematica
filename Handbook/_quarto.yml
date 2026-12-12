@@ -1,0 +1,136 @@
+project:
+  type: book
+  output-dir: .
+
+book:
+  title: "OEIS.m Handbook"
+  subtitle: "A practical tutorial and reference for the OEIS.m Wolfram Language package"
+  author: "Enrique Pérez Herrero"
+  date: today
+  repo-url: https://github.com/oeistools/OEIS-Mathematica
+  cover-image: ../Assets/OEIS-Handbook-cover-art.png
+  chapters:
+    - index.qmd
+    - 01-introduction.qmd
+    - 02-installation.qmd
+    - 03-quickstart.qmd
+    - 04-tutorial.qmd
+    - 05-worked-example.qmd
+    - 06-search-discovery.qmd
+    - 07-structured-data.qmd
+    - 08-function-reference.qmd
+    - 09-testing-benchmarks.qmd
+    - 10-building-paclet.qmd
+    - 11-citation.qmd
+    - 12-links-resources.qmd
+
+format:
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrbook
+    classoption: [oneside]
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    colorlinks: true
+    linkcolor: OEISPurple
+    urlcolor: OEISPurple
+    citecolor: OEISPurple
+    code-overflow: wrap
+    papersize: a4
+    geometry:
+      - margin=2.4cm
+    fontsize: 10.5pt
+    mainfont: "IBM Plex Serif"
+    sansfont: "IBM Plex Sans"
+    monofont: "IBM Plex Mono"
+    monofontoptions:
+      - Scale=0.88
+    include-in-header:
+      text: |
+        \usepackage{xcolor}
+        \definecolor{OEISPurple}{HTML}{5B3FD6}
+        \definecolor{OEISOrange}{HTML}{FF6B3D}
+        \definecolor{OEISInk}{HTML}{1C2130}
+        \definecolor{shadecolor}{HTML}{F4F3FB}
+        \definecolor{OEISDarkA}{HTML}{1C1440}
+        \definecolor{OEISDarkC}{HTML}{3A2A86}
+        \definecolor{OEISLightLav}{HTML}{D8D3FF}
+        \definecolor{OEISPeach}{HTML}{FFD9C2}
+
+        % Force long lines (e.g. the PacletInstall URL) to wrap inside
+        % code blocks instead of overflowing the page margin. Pandoc's
+        % own \DefineVerbatimEnvironment{Highlighting}{Verbatim}{...}
+        % (emitted earlier in the preamble, with no breaklines option)
+        % wins over a plain \fvset here, so redefine it directly.
+        \usepackage{fvextra}
+        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},breaklines,breakanywhere,fontsize=\small}
+
+        % Emergency-stretch safety net so long inline `code` identifiers
+        % in prose/table cells break cleanly instead of poking past the
+        % right margin.
+        \setlength{\emergencystretch}{3em}
+
+        % ---- custom full-bleed cover page (replaces \maketitle) ----
+        \usepackage{tikz}
+        \usetikzlibrary{calc}
+        \renewcommand{\maketitle}{}
+
+        % ---- chapter & section headings in brand colors ----
+        \usepackage{titlesec}
+        \titleformat{\chapter}[display]
+          {\normalfont\sffamily\bfseries\color{OEISPurple}}
+          {\Large\chaptertitlename\ \thechapter}
+          {8pt}
+          {\Huge\color{OEISInk}}
+        \titlespacing*{\chapter}{0pt}{0pt}{22pt}
+        \titleformat{\section}
+          {\normalfont\sffamily\Large\bfseries\color{OEISInk}}{\thesection}{0.6em}{}
+        \titleformat{\subsection}
+          {\normalfont\sffamily\large\bfseries\color{OEISInk}}{\thesubsection}{0.6em}{}
+
+        % ---- running header ----
+        \usepackage{fancyhdr}
+        \pagestyle{fancy}
+        \fancyhf{}
+        \fancyhead[LE,RO]{\thepage}
+        \fancyhead[RE]{\nouppercase{\sffamily\leftmark}}
+        \fancyhead[LO]{\sffamily\textcolor{OEISPurple}{OEIS.m Handbook}}
+        \renewcommand{\headrulewidth}{0.6pt}
+    include-before-body:
+      text: |
+        \thispagestyle{empty}
+        \noindent
+        \begin{tikzpicture}[remember picture, overlay, shift={(current page.south west)}, x=1mm, y=1mm]
+          \shade[shading angle=115, left color=OEISDarkA, right color=OEISDarkC]
+            (0,0) rectangle (210,297);
+          \shade[inner color=OEISOrange, outer color=OEISDarkC, opacity=0.28]
+            (200,290) circle (140);
+          \shade[inner color=OEISPurple, outer color=OEISDarkA, opacity=0.5]
+            (-30,-30) circle (200);
+          \begin{scope}[opacity=0.06]
+            \foreach \gx in {0,7,...,210} { \draw[white, line width=0.15] (\gx,0) -- (\gx,297); }
+            \foreach \gy in {0,7,...,297} { \draw[white, line width=0.15] (0,\gy) -- (210,\gy); }
+          \end{scope}
+          \node[anchor=north west, text=OEISLightLav, font=\sffamily\bfseries\fontsize{9}{9}\selectfont] at (18,271)
+            {W\,O\,L\,F\,R\,A\,M\ \ M\,A\,T\,H\,E\,M\,A\,T\,I\,C\,A\ \ P\,A\,C\,K\,A\,G\,E};
+          \node[anchor=north west, text=white, font=\sffamily\bfseries\fontsize{34}{36}\selectfont] at (16,255)
+            {OEIS\textcolor{OEISOrange}{.m}};
+          \node[anchor=north west, text=white, font=\sffamily\bfseries\fontsize{34}{36}\selectfont] at (16,239)
+            {Handbook};
+          \node[anchor=north west, text=OEISLightLav, font=\sffamily\fontsize{10.5}{15}\selectfont, text width=150mm] at (18,220)
+            {A practical tutorial and reference for retrieving, searching, exporting and generating b-files from On-Line Encyclopedia of Integer Sequences (OEIS) data --- directly from Wolfram Language.};
+          \node[draw=white!45, rounded corners=2.6mm, inner sep=2.6mm, text=white, font=\sffamily\bfseries\fontsize{7.5}{7.5}\selectfont, anchor=north west] (b1) at (18,190) {Version 3.1.0};
+          \node[draw=white!45, rounded corners=2.6mm, inner sep=2.6mm, text=white, font=\sffamily\bfseries\fontsize{7.5}{7.5}\selectfont, anchor=north west] (b2) at ($(b1.north east)+(2mm,0)$) {Wolfram Language 11 / 13 / 14};
+          \node[draw=white!45, rounded corners=2.6mm, inner sep=2.6mm, text=white, font=\sffamily\bfseries\fontsize{7.5}{7.5}\selectfont, anchor=north west] (b3) at ($(b2.north east)+(2mm,0)$) {GPL v3.0};
+          \node[draw=white!45, rounded corners=2.6mm, inner sep=2.6mm, text=white, font=\sffamily\bfseries\fontsize{7.5}{7.5}\selectfont, anchor=north west] (b4) at ($(b3.north east)+(2mm,0)$) {Installable Paclet};
+          \node[draw=white!45, rounded corners=2.6mm, inner sep=2.6mm, text=white, font=\sffamily\bfseries\fontsize{7.5}{7.5}\selectfont, anchor=north west] (b5) at ($(b1.south west)+(0,-2mm)$) {\href{https://doi.org/10.5281/zenodo.21539225}{\textcolor{white}{DOI 10.5281/zenodo.21539225}}};
+          \node[anchor=center] at (105,115) {\includegraphics[width=88mm]{../Assets/OEIS-Handbook-cover-art.png}};
+          \node[anchor=north, text=OEISLightLav, font=\ttfamily\fontsize{7}{10}\selectfont, align=center] at (105,60)
+            {Plotted live with this package --- \textcolor{OEISOrange}{OEISImport["A001615", "Data"]}\\
+             A001615 $\cdot$ Dedekind psi function $\cdot$ phyllotaxis layout, radius $\propto\sqrt{n}$, color \& size $\propto a(n)$};
+          \draw[white, opacity=0.25, line width=0.2] (18,38) -- (192,38);
+          \node[anchor=north west, text=OEISPeach, font=\sffamily\bfseries\fontsize{9}{9}\selectfont] at (18,34) {\href{https://github.com/oeistools/OEIS-Mathematica}{\textcolor{OEISPeach}{github.com/oeistools/OEIS-Mathematica}}};
+          \node[anchor=north east, text=OEISLightLav, font=\sffamily\fontsize{8}{8}\selectfont] at (192,33) {Enrique P\'erez Herrero \ $\cdot$ \ Handbook generated 24 July 2026};
+        \end{tikzpicture}
+        \clearpage

@@ -1,0 +1,21 @@
+# Testing & Benchmarks
+
+## Running the test suite
+
+```sh
+# Everything, including live OEIS API calls
+wolframscript -file Tests/RunTests.wls
+
+# Offline only: ID validation / URL building
+wolframscript -file Tests/RunTests.wls --offline
+```
+
+CI (`.github/workflows/mathics-offline.yml`) runs the ID-validation/URL-building subset on every push and pull request using [Mathics3](https://mathics.org), a free, open-source Wolfram Language implementation, so it needs no Wolfram Engine license. It runs `Tests/OfflineTests.mathics.wls`, a hand-ported mirror of `Tests/OfflineTests.wlt` (Mathics3 doesn't implement `VerificationTest`/`TestReport` or the live JSON API path, so the real `.wlt` suite and anything network-dependent still needs a licensed `wolframscript` to run).
+
+## Benchmarks
+
+```sh
+wolframscript -file Benchmarks/Benchmark.wls
+```
+
+See [Benchmarks/Benchmark.nb](https://github.com/oeistools/OEIS-Mathematica/blob/main/Benchmarks/Benchmark.nb) for a notebook with captured timings and a chart (regenerate with `wolframscript -file DevTools/BuildBenchmarkNotebook.wls`).

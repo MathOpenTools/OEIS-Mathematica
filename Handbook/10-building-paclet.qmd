@@ -1,0 +1,25 @@
+# Building the Paclet & Contributing
+
+## Building the paclet locally
+
+```sh
+wolframscript -file DevTools/BuildPaclet.wls
+```
+
+Produces `build/OEIS-3.1.0.paclet`. Requires Wolfram Language 12.1+ (older engines don't understand the `PacletInfo.wl` association format, and a `.paclet` file's zip structure has conventions of its own — always use `CreatePacletArchive`, never a generic zip tool). Attach the built archive to a GitHub Release manually with `gh release upload` (or the GitHub web UI) after cutting the release.
+
+## Regenerating documentation
+
+The tutorial notebook, guide page and per-function reference pages execute live against the OEIS API, so their captured output stays accurate. Regenerate them with:
+
+```sh
+wolframscript -file DevTools/BuildDocumentation.wls
+```
+
+## Contributing
+
+Please read [CONTRIBUTING.md](https://github.com/oeistools/OEIS-Mathematica/blob/main/CONTRIBUTING.md) before opening a pull request, and review the [Code of Conduct](https://github.com/oeistools/OEIS-Mathematica/blob/main/CODE_OF_CONDUCT.md) before participating in the project.
+
+## License
+
+This project is distributed under the **GNU General Public License v3.0**. See [LICENSE](https://github.com/oeistools/OEIS-Mathematica/blob/main/LICENSE).

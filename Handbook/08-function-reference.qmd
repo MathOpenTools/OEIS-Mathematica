@@ -1,0 +1,44 @@
+# Function Reference {#sec-function-reference}
+
+Every public symbol OEIS.m exports, alphabetically. Each links to its generated reference notebook with runnable examples, under [Documentation/English/ReferencePages/Symbols](https://github.com/oeistools/OEIS-Mathematica/tree/master/Documentation/English/ReferencePages/Symbols).
+
+```{=latex}
+\footnotesize
+```
+
+| Function | Signature | Summary |
+|---|---|---|
+| `OEISbFile` | `OEISbFile[id, VMax, filename]` | Writes a b-file for `id(n)` up to VMax. Uses a locally predefined `id[n_] := ...` when present; otherwise falls back to published OEIS data. |
+| `OEISCitation` | `OEISCitation[id, format]` | A citation string for id in `"BibTeX"` or `"Wiki"` format, without writing to a file. |
+| `OEISCode` | `OEISCode[id, opts]` | Retrieves OEIS's own Mathematica program for id and defines it under the name id. Runs third-party code; prints it first by default. Options: `Define`, `Output`. |
+| `OEISData` | `OEISData[id]` | The full entry for id as an Association, e.g. for `Dataset[OEISData[id]]`. Thin wrapper around `OEISImport[id, "Entry"]`. |
+| `OEISExport` | `OEISExport[id, filename]` | Exports sequence data or citation info, format chosen from filename's extension: `.m`/`.gp`, `.txt`/`.csv`/`.tsv`/`.dat`, image formats, `.bib`, `.html`, `.wiki`. |
+| `OEISFunction` | `OEISFunction[id, opts]` | Materializes `id[n]` in the current session, preloaded from OEIS. Options: `AddHelp`, `bFile`, `Output`. |
+| `OEISGraph` | `OEISGraph[id]` | A `Graph` of id and the sequences `OEISRelated` finds for it, star-shaped around id. |
+| `OEISImport` | `OEISImport[id, element]` | Retrieves "Data", "Description", "Author", "Date", "Offset"/"MinData", "MaxData", "bFile" or "Entry" (everything bundled) from the official JSON API. |
+| `OEISRandom` | `OEISRandom[]` | The Entry Association for a randomly chosen OEIS sequence. |
+| `OEISRelated` | `OEISRelated[id]` | The IDs OEIS cross-references from id's entry. |
+| `OEISSearch` | `OEISSearch[text]` / `OEISSearch[{n1,n2,...}]` | Search OEIS by free text or by a sequence of numbers; up to 10 results as Entry Associations. |
+| `OEISSequence` | `OEISSequence[id][property]` | A lazy object wrapping one ID; nothing is fetched until a property is accessed. See @sec-structured-data. |
+| `OEISServerURL` | `OEISServerURL` | The base URL used to build every OEIS request (`"https://oeis.org/"`). |
+| `OEISTotalNumberOfSequences` | `OEISTotalNumberOfSequences[]` | An estimate of how many sequences OEIS currently contains, by checking connectivity. Option: `URL`. |
+| `OEISURL` | `OEISURL[id, opts]` | Builds a sequence URL, or its b-file URL with `bFile -> True`. Options: `URL`, `bFile`. |
+| `OEISValidateIDQ` | `OEISValidateIDQ[id]` | Checks that id (or every id in a list) has the canonical OEIS shape, "A" followed by 6 digits. |
+
+```{=latex}
+\normalsize
+```
+
+## Option symbols
+
+`AddHelp`, `bFile`, `Define`, `Output`, `URL` are the option names used above; `URLType` is declared but not currently used by any function.
+
+## By task
+
+- **Look up / validate:** `OEISValidateIDQ`, `OEISURL`, `OEISServerURL`,\
+  `OEISTotalNumberOfSequences`
+- **Retrieve data:** `OEISImport`, `OEISFunction`, `OEISData`, `OEISCode`
+- **Search and discover:** `OEISSearch`, `OEISRelated`, `OEISGraph`, `OEISRandom`
+- **Structured objects:** `OEISSequence`
+- **Write files:** `OEISExport`, `OEISbFile`
+- **Citations:** `OEISCitation`, `OEISExport`
