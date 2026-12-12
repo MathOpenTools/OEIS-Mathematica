@@ -97,7 +97,26 @@ A000045[10]
 (* 55 *)
 ```
 
-## 8. Export data and citations
+## 8. Reuse OEIS's own Mathematica code
+
+`OEISCode[id]` retrieves the Mathematica program OEIS lists for `id` -- separate from the multi-language "program" field on the sequence's OEIS page -- and defines it in the current session under the name `id`, the same as copying that code and pasting it into a notebook yourself, just automated. Unlike every other function in this package, it runs third-party, community-submitted code, not data from the official JSON API, so it prints the code before running it by default:
+
+```wl
+OEISCode["A000108"]
+```
+
+```
+OEIS Mathematica program for A000108:
+Table[(2*n)!/(n!*(n + 1)!), {n, 0, 20}]
+```
+
+```wl
+% (* the Catalan numbers, {1, 1, 2, 5, 14, 42, ...} *)
+```
+
+When OEIS lists several alternative programs for the same sequence, only the first is used, and it is extracted structurally without ever evaluating the others. OEIS's own convention names the sequence function `a` (as in `a(n)`); that token is renamed to `id` throughout, so a genuine `a[n_] := ...` definition on OEIS becomes a real, callable `id[n]` here. Pass `Define -> False` to fetch and return the renamed source as a string without evaluating it at all, or `Output -> False` to skip printing it.
+
+## 9. Export data and citations
 
 `OEISExport` picks the output format from the file extension.
 
@@ -128,7 +147,7 @@ NOTE={Fibonacci numbers: F(n) = F(n-1) + F(n-2) with F(0) = 0 and F(1) = 1.}
 
 **HTML citation (`.html`) and MediaWiki citation (`.wiki`)** work the same way, and every `OEISExport`/`OEISImport` function accepts a list of IDs to batch-process several sequences at once.
 
-## 9. Search OEIS
+## 10. Search OEIS
 
 `OEISSearch[text]` searches by free text; `OEISSearch[{n1,n2,...}]` searches by a sequence of numbers. Both hit the same JSON endpoint `OEISImport` uses for ID lookup, just with a different query, and return up to 10 results (OEIS's default page size) as a list of Entry Associations:
 
@@ -140,7 +159,7 @@ First[OEISSearch[{1, 1, 2, 3, 5, 8, 13}]]["ID"]
 (* "A000045" *)
 ```
 
-## 10. Related sequences and citations without a file
+## 11. Related sequences and citations without a file
 
 `OEISRelated` parses the IDs OEIS cross-references from an entry's `"xref"` field (its "Cf. A000032, ..." comments):
 
@@ -158,7 +177,7 @@ OEISCitation["A000045", "Wiki"]
 ```
 {% endraw %}
 
-## 11. Structured data
+## 12. Structured data
 
 `OEISData[id]` is a thin wrapper around `OEISImport[id, "Entry"]` -- the whole entry as one Association, e.g. for `Dataset[OEISData[id]]`:
 
@@ -167,7 +186,7 @@ Keys[OEISData["A000045"]]
 (* {"ID", "Description", "Author", "Date", "Offset", "Data", "Formula"} *)
 ```
 
-## 12. The OEISSequence object
+## 13. The OEISSequence object
 
 `OEISSequence[id]` is a lazy object wrapping one ID: nothing is fetched until a property is actually accessed.
 
@@ -186,7 +205,7 @@ seq["Keywords"]
 
 Other properties: `"Data"`, `"Plot"`, `"Description"`, `"Author"`, `"Date"`, `"Offset"`, `"Formula"`, `"References"` (literature references -- distinct from `"Related"`), `"Related"`, `"Graph"`, `"Citation"`, `"URL"`, `"Entry"`.
 
-## 13. Graph of related sequences
+## 14. Graph of related sequences
 
 `OEISGraph[id]` returns a `Graph` of `id` and the sequences `OEISRelated` finds for it, star-shaped around `id` -- built from the one fetch `OEISRelated` already makes, no extra network calls per related sequence:
 
@@ -196,7 +215,7 @@ g = OEISGraph["A000045"];
 (* {90, 89} *)
 ```
 
-## 14. A random sequence
+## 15. A random sequence
 
 OEIS has no dedicated random-sequence endpoint, so `OEISRandom[]` picks a random A-number and retries on a miss (a withdrawn/merged/not-yet-assigned number), returning the Entry Association for whatever it lands on:
 
@@ -209,6 +228,10 @@ Keys[OEISRandom[]]
 
 If `Import`/`URLFetch` fail with `curlLink_initialize was not loaded` or `OEIS::conopen` even though the network is reachable, your Wolfram Engine's bundled `libcurllink.so` is likely incompatible with the system's OpenSSL (common on older Mathematica installs paired with a modern Linux distro). `OEIS.m` already works around this: `OEISReadJSON` automatically falls back to invoking the system's `curl` (with `LD_LIBRARY_PATH` cleared, since Mathematica otherwise makes `curl` load its own bundled, older `libcurl`) whenever the built-in HTTP client fails.
 
+## Environment note: using OEIS.m with Mathics instead of a licensed Wolfram Engine
+
+[Mathics3](https://mathics.org) (`pip install Mathics3`) can `Get["OEIS.m"]` and run the parts of this package that don't touch the network -- `OEISValidateIDQ`, `OEISURL`, `OEISServerURL` -- with no Wolfram Engine license at all. Verified directly against Mathics3 10.0.1: it cannot run anything else here. `Import["https://...", "RawJSON"]` returns `$Failed` (Mathics3's `Import` doesn't fetch live URLs), and `RunProcess` -- the `curl` fallback described above -- isn't implemented, so there's no working path to live OEIS data under Mathics3. Every data-retrieving function (`OEISImport`, `OEISFunction`, `OEISSearch`, `OEISCode`, etc.) fails cleanly with `$Failed` rather than crashing, but never returns real sequence data. For that, use a licensed `wolframscript`/Mathematica/Wolfram Engine.
+
 ## Reference
 
 | Function | Purpose |
@@ -217,6 +240,7 @@ If `Import`/`URLFetch` fail with `curlLink_initialize was not loaded` or `OEIS::
 | `OEISImport` | Retrieve data, description, author, date, offset, etc. |
 | `OEISURL` | Build a sequence or b-file URL |
 | `OEISFunction` | Materialize `ID[n]` in your session |
+| `OEISCode` | Retrieve OEIS's own Mathematica program and define it under `ID` |
 | `OEISExport` | Export to `.m`, `.txt`/`.csv`/`.tsv`, `.bib`, `.html`, `.wiki`, images |
 | `OEISbFile` | Write a b-file for a given ID up to a maximum index |
 | `OEISSearch` | Search by free text or by a sequence of numbers |

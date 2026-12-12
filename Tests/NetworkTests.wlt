@@ -241,3 +241,66 @@ VerificationTest[
   {"0 0", 16},
   TestID -> "OEISbFile-fallback-to-oeis-data-when-not-predefined"
 ]
+
+(* A000108's first listed Mathematica program is a bare Table[...]
+   expression (no "a[n_]:="), so OEISCode should bind the symbol
+   directly to the computed Catalan numbers. *)
+VerificationTest[
+  Module[{result},
+    Quiet[ClearAll[A000108]];
+    result = OEISCode["A000108", Output -> False];
+    Take[result, 6]
+  ],
+  {1, 1, 2, 5, 14, 42},
+  TestID -> "OEISCode-bare-expression-binds-symbol"
+]
+
+(* A001615 lists five alternative Mathematica programs back to back
+   with no "(* Alternative *)" separator between them; OEISCode must
+   use only the first one, extracted without ever evaluating (and so
+   without ever running) the other four -- the third of which defines
+   a[n_], which must stay undefined if this works correctly. *)
+VerificationTest[
+  Module[{result},
+    Quiet[ClearAll[a]];
+    result = OEISCode["A001615", Output -> False];
+    {Take[result, 5], DownValues[a]}
+  ],
+  {{1, 3, 4, 6, 6}, {}},
+  TestID -> "OEISCode-only-evaluates-first-alternative"
+]
+
+(* A000032's first listed program genuinely uses OEIS's "a[n_] := ..."
+   convention across two ";"-joined statements (a base case and a
+   recursive case); OEISCode must rename the "a" token to the ID
+   throughout so both clauses become real A000032[...] DownValues. *)
+VerificationTest[
+  Module[{},
+    Quiet[ClearAll[A000032]];
+    OEISCode["A000032", Output -> False];
+    A000032[0]
+  ],
+  2,
+  TestID -> "OEISCode-renames-a-to-id-base-case"
+]
+
+(* Define -> False must fetch and rename the code without evaluating
+   it at all -- no OEISCode-defined symbol should appear afterward. *)
+VerificationTest[
+  Module[{code},
+    Quiet[ClearAll[A000142]];
+    code = OEISCode["A000142", Define -> False, Output -> False];
+    {StringQ[code], StringContainsQ[code, "Table"], ValueQ[A000142]}
+  ],
+  {True, True, False},
+  TestID -> "OEISCode-define-false-does-not-evaluate"
+]
+
+(* A374000 is a real entry with no "mathematica" field listed on OEIS
+   (verified directly against the live API); OEISCode must fail
+   cleanly (OEIS::nomath) rather than throw an unrelated error. *)
+VerificationTest[
+  Quiet[OEISCode["A374000"]],
+  $Failed,
+  TestID -> "OEISCode-no-mathematica-program-fails-cleanly"
+]

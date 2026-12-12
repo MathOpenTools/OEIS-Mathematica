@@ -6,6 +6,35 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- README/`docs/index.md`: documented using `OEIS.m` under
+  [Mathics3](https://mathics.org) (`pip install Mathics3`, no Wolfram
+  Engine license needed) -- verified directly against Mathics3 10.0.1
+  which functions actually work (`OEISValidateIDQ`, `OEISURL`,
+  `OEISServerURL`, nothing that touches the network) versus which fail
+  cleanly (everything else: Mathics3's `Import` doesn't fetch live
+  URLs and `RunProcess`, the `curl` fallback, isn't implemented).
+- `OEISCode[id]`: retrieves the Mathematica program OEIS lists for `id`
+  (its own dedicated `"mathematica"` field, separate from the
+  multi-language `"program"` field) and defines it in the current
+  session under the name `id`, the same as copying that code from the
+  sequence's OEIS page and pasting it into a notebook, just automated.
+  When OEIS lists several alternative programs for the same sequence,
+  only the first is used, extracted structurally (via
+  `HoldComplete`/`HoldForm`, never evaluated during extraction) so the
+  other alternatives are never run just to get at the first one.
+  OEIS's own convention names the sequence function `a` (as in
+  `a(n)`); that token is renamed to `id` throughout before evaluation,
+  so a genuine `a[n_] := ...` definition stays callable under the
+  right name -- bare-expression programs (`Table[...]`,
+  `Fibonacci[Range[...]]`, etc., with no `a` at all) instead bind `id`
+  directly to whatever the program evaluates to. Unlike every other
+  function in this package, this runs third-party, community-
+  submitted code, not data from the official JSON API: the code is
+  printed before it runs (`Output -> False` to suppress), and
+  `Define -> False` fetches and returns the renamed source as a
+  string without evaluating it at all.
+
 ### Fixed
 - `OEISbFile`: an omitted or bare (no directory component) `filename`
   now resolves against `NotebookDirectory[]` when evaluated from a
@@ -14,6 +43,14 @@ All notable changes to this project are documented here. The format follows
   that already includes a directory is always honored as given, and
   outside a front end (e.g. `wolframscript`) the previous
   working-directory-relative behavior is unchanged.
+
+### Changed
+- `Kernel/OEIS.wl` reformatted so no line exceeds 80 characters
+  (PEP8-style discipline), wrapping long `Module[...]` variable
+  lists, `::usage` messages and the BibTeX/HTML citation string
+  concatenations across multiple lines. Purely cosmetic: verified
+  byte-identical output before/after (usage strings, BibTeX/HTML
+  citations) and all 37 tests still pass.
 
 ## [3.1.0] - 2026-07-21
 

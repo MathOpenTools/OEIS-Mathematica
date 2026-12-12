@@ -65,19 +65,19 @@ CellTagsIndex->{}
 *)
 (*NotebookFileOutline
 Notebook[{
-Cell[587, 21, 37, 0, 70, "ObjectName",ExpressionUUID->"f0b9f9af-a13e-40a1-9191-8ae3797da382"],
-Cell[627, 23, 201, 4, 70, "Usage",ExpressionUUID->"1685d332-98d3-4331-84ec-a0650a218e12"],
+Cell[587, 21, 37, 0, 70, "ObjectName",ExpressionUUID->"3ae91292-7082-4632-bcd4-e50ed213b18f"],
+Cell[627, 23, 201, 4, 70, "Usage",ExpressionUUID->"66aef422-ed20-498c-9f87-74150f733765"],
 Cell[CellGroupData[{
-Cell[853, 31, 40, 0, 70, "ExampleSection",ExpressionUUID->"345de240-3328-4761-9521-07dc9bcb45e8"],
-Cell[896, 33, 45, 0, 70, "Input",ExpressionUUID->"bf81d141-155b-4a4b-9b38-2024f9def3ff"],
-Cell[944, 35, 22, 0, 70, "Output",ExpressionUUID->"15c2d4ba-72d9-472f-a2b9-b7042981c70a"],
-Cell[969, 37, 60, 0, 70, "Input",ExpressionUUID->"175676d9-70e0-4a59-b2f0-e9a090e0ba62"],
-Cell[1032, 39, 22, 0, 70, "Output",ExpressionUUID->"d3d7055b-9716-4b88-9896-d5e3b15232d9"],
-Cell[1057, 41, 54, 0, 70, "Input",ExpressionUUID->"df552ea6-eb39-4626-86e8-a89004efd2c0"],
-Cell[1114, 43, 23, 0, 70, "Output",ExpressionUUID->"e44901f6-e8c9-492f-b703-816910d62ba1"]
+Cell[853, 31, 40, 0, 70, "ExampleSection",ExpressionUUID->"3b2fdb59-79b2-45b0-bbfb-3f627822fa92"],
+Cell[896, 33, 45, 0, 70, "Input",ExpressionUUID->"94222717-1cb5-4ecc-9de9-2cd02d4518b2"],
+Cell[944, 35, 22, 0, 70, "Output",ExpressionUUID->"cd6e5d0a-7a58-44a5-be56-30d8e62aec39"],
+Cell[969, 37, 60, 0, 70, "Input",ExpressionUUID->"e6fe06e9-b76a-448b-b0ca-23e51ddc0285"],
+Cell[1032, 39, 22, 0, 70, "Output",ExpressionUUID->"1ba03e0c-6922-4a11-8e69-0bd5b193cf46"],
+Cell[1057, 41, 54, 0, 70, "Input",ExpressionUUID->"447edf07-4e90-46cc-b6ee-56da2e726573"],
+Cell[1114, 43, 23, 0, 70, "Output",ExpressionUUID->"fbddf537-5308-42a5-a682-3ff2eed1b0e2"]
 }, Open  ]],
-Cell[1152, 46, 34, 0, 70, "SeeAlsoSection",ExpressionUUID->"5a519fc0-4c1a-4ec9-bedb-02afbac2625c"],
-Cell[1189, 48, 98, 1, 70, "SeeAlso",ExpressionUUID->"e35c435c-6b61-42bd-96df-f901b1fbffbf"]
+Cell[1152, 46, 34, 0, 70, "SeeAlsoSection",ExpressionUUID->"40465634-7ff7-48df-83e8-39bed12ccdfb"],
+Cell[1189, 48, 98, 1, 70, "SeeAlso",ExpressionUUID->"5dfb2b77-6d4d-4813-bc1f-5228f769e839"]
 }
 ]
 *)

@@ -41,43 +41,91 @@ OEIS:                               https://oeis.org/
 BeginPackage["OEIS`"];
 
 OEISServerURL::usage = "Base URL for OEIS.";
-OEISTotalNumberOfSequences::usage = "OEISTotalNumberOfSequences[] returns an estimate of the number of OEIS sequences.";
-OEISValidateIDQ::usage = "OEISValidateIDQ[ID] checks that the sequence identifier has the expected OEIS format.";
-OEISImport::usage = "OEISImport[ID,element] retrieves data from OEIS using the official JSON API.";
+OEISTotalNumberOfSequences::usage =
+  "OEISTotalNumberOfSequences[] returns an estimate of the number " <>
+  "of OEIS sequences.";
+OEISValidateIDQ::usage =
+  "OEISValidateIDQ[ID] checks that the sequence identifier has the " <>
+  "expected OEIS format.";
+OEISImport::usage =
+  "OEISImport[ID,element] retrieves data from OEIS using the " <>
+  "official JSON API.";
 OEISURL::usage = "OEISURL[ID] gives the OEIS sequence URL for an ID.";
-OEISFunction::usage = "OEISFunction[ID] creates a function named with the OEIS ID and preloads the available data.";
-OEISExport::usage = "OEISExport[ID,filename] exports OEIS data to a supported file format.";
-OEISbFile::usage = "OEISbFile[ID,VMax,filename] writes a b-file compatible with the OEIS package.";
-OEISData::usage = "OEISData[ID] returns the full OEIS entry for ID as an Association, e.g. for Dataset[OEISData[ID]].";
-OEISSearch::usage = "OEISSearch[text] searches OEIS by free text; OEISSearch[{n1,n2,...}] searches by a sequence of numbers. Returns a list of Entry Associations.";
-OEISRelated::usage = "OEISRelated[ID] returns the IDs of sequences OEIS cross-references from ID's entry.";
-OEISCitation::usage = "OEISCitation[ID,format] returns a citation string for ID in the given format (\"BibTeX\" or \"Wiki\").";
-OEISRandom::usage = "OEISRandom[] returns the Entry Association for a randomly chosen OEIS sequence.";
-OEISGraph::usage = "OEISGraph[ID] returns a Graph of ID and the sequences it cross-references, from OEISRelated.";
-OEISSequence::usage = "OEISSequence[ID] represents an OEIS sequence; OEISSequence[ID][\"Property\"] accesses \"Values\", \"Data\", \"Plot\", \"Description\", \"Author\", \"Date\", \"Offset\", \"Formula\", \"Keywords\", \"References\", \"Related\", \"Citation\", \"URL\" or \"Entry\".";
+OEISFunction::usage =
+  "OEISFunction[ID] creates a function named with the OEIS ID and " <>
+  "preloads the available data.";
+OEISExport::usage =
+  "OEISExport[ID,filename] exports OEIS data to a supported file " <>
+  "format.";
+OEISbFile::usage =
+  "OEISbFile[ID,VMax,filename] writes a b-file compatible with the " <>
+  "OEIS package.";
+OEISData::usage =
+  "OEISData[ID] returns the full OEIS entry for ID as an " <>
+  "Association, e.g. for Dataset[OEISData[ID]].";
+OEISSearch::usage =
+  "OEISSearch[text] searches OEIS by free text; " <>
+  "OEISSearch[{n1,n2,...}] searches by a sequence of numbers. " <>
+  "Returns a list of Entry Associations.";
+OEISRelated::usage =
+  "OEISRelated[ID] returns the IDs of sequences OEIS " <>
+  "cross-references from ID's entry.";
+OEISCitation::usage =
+  "OEISCitation[ID,format] returns a citation string for ID in the " <>
+  "given format (\"BibTeX\" or \"Wiki\").";
+OEISRandom::usage =
+  "OEISRandom[] returns the Entry Association for a randomly " <>
+  "chosen OEIS sequence.";
+OEISGraph::usage =
+  "OEISGraph[ID] returns a Graph of ID and the sequences it " <>
+  "cross-references, from OEISRelated.";
+OEISSequence::usage =
+  "OEISSequence[ID] represents an OEIS sequence; " <>
+  "OEISSequence[ID][\"Property\"] accesses \"Values\", \"Data\", " <>
+  "\"Plot\", \"Description\", \"Author\", \"Date\", \"Offset\", " <>
+  "\"Formula\", \"Keywords\", \"References\", \"Related\", " <>
+  "\"Citation\", \"URL\" or \"Entry\".";
+OEISCode::usage =
+  "OEISCode[ID] retrieves the Mathematica program OEIS lists for " <>
+  "ID and defines it in the current session under the name ID, so " <>
+  "it can be reused directly. This evaluates third-party, " <>
+  "community-submitted code from OEIS -- see the usage notes " <>
+  "before relying on it.";
 
 bFile::usage = "bFile";
 URL::usage = "URL";
 URLType::usage = "URLType";
 AddHelp::usage = "AddHelp";
 Output::usage = "Output";
+Define::usage = "Define";
 
 OEIS::conopen = "Cannot connect to OEIS Server: `1`";
 OEIS::bFile = "Cannot read OEIS data from the official JSON API: `1`";
 OEIS::ID = "`1` is not a valid OEIS ID";
 OEIS::random = "Could not find a valid random sequence after `1` attempts.";
+OEIS::nomath = "No Mathematica program is listed for `1` on OEIS.";
+OEIS::codeparse =
+  "Could not parse or evaluate the Mathematica program OEIS lists " <>
+  "for `1`.";
 
 Unprotect["`*"]; 
 Begin["`Private`"];
 
 OEISServerURL = "https://oeis.org/";
 
-ClearAll[OEISJSONURL, OEISQueryURL, OEISReadJSON, OEISReadJSONQuery, OEISReadJSONViaCurl, OEISReadJSONViaCurlQuery, OEISGetResult, OEISGetResults, OEISFormatID, OEISEntryAssociation, OEISLookupValue, OEISParseTerms, OEISMakePairs, OEISParseOffset, OEISParseDateTokens, OEISRequest];
+ClearAll[
+  OEISJSONURL, OEISQueryURL, OEISReadJSON, OEISReadJSONQuery,
+  OEISReadJSONViaCurl, OEISReadJSONViaCurlQuery, OEISGetResult,
+  OEISGetResults, OEISFormatID, OEISEntryAssociation, OEISLookupValue,
+  OEISParseTerms, OEISMakePairs, OEISParseOffset, OEISParseDateTokens,
+  OEISRequest
+];
 
 (* Build the official OEIS search URL for an arbitrary query string, e.g.
    "id:A000045", a free-text search or a comma-joined list of terms --
    ID lookup is just the "id:ID" special case of a general OEIS search. *)
-OEISQueryURL[query_String] := OEISServerURL <> "search?q=" <> query <> "&fmt=json";
+OEISQueryURL[query_String] :=
+  OEISServerURL <> "search?q=" <> query <> "&fmt=json";
 OEISJSONURL[ID_String] := OEISQueryURL["id:" <> ID];
 
 (* Download and parse the JSON payload returned by OEIS for an arbitrary
@@ -96,7 +144,11 @@ OEISReadJSONViaCurlQuery[query_String] := Module[{proc},
      which can make an external curl load an incompatible libcurl.so;
      unset it in the subshell so the system's own curl runs cleanly. *)
   proc = Quiet@Check[
-    RunProcess[{"bash", "-c", "unset LD_LIBRARY_PATH; exec curl -sS --max-time 20 \"$1\"", "curl-oeis", OEISQueryURL[query]}],
+    RunProcess[{
+      "bash", "-c",
+      "unset LD_LIBRARY_PATH; exec curl -sS --max-time 20 \"$1\"",
+      "curl-oeis", OEISQueryURL[query]
+    }],
     $Failed
   ];
   If[proc === $Failed || proc["ExitCode"] =!= 0, Return[$Failed]];
@@ -127,7 +179,10 @@ OEISFormatID[number_Integer] := "A" <> StringPadLeft[ToString[number], 6, "0"];
 
 (* Try several possible field names and return the first value that exists. *)
 OEISLookupValue[entry_, names_List] := Module[{values},
-  values = DeleteCases[Lookup[entry, #, Missing["NotFound"]] & /@ names, Missing["NotFound"], {1}];
+  values = DeleteCases[
+    Lookup[entry, #, Missing["NotFound"]] & /@ names,
+    Missing["NotFound"], {1}
+  ];
   If[Length[values] > 0, First[values], Missing["NotFound"]]
 ];
 
@@ -137,7 +192,10 @@ OEISParseTerms[raw_] := Module[{value = raw},
   If[ListQ[value], value = value];
   If[AssociationQ[value], value = Lookup[value, "data", value]];
   value = ToString[value];
-  value = StringReplace[value, {"[" -> "", "]" -> "", "{" -> "", "}" -> "", "(" -> "", ")" -> "", " " -> "", "\n" -> "", "\r" -> "", "\t" -> ""}];
+  value = StringReplace[value, {
+    "[" -> "", "]" -> "", "{" -> "", "}" -> "", "(" -> "", ")" -> "",
+    " " -> "", "\n" -> "", "\r" -> "", "\t" -> ""
+  }];
   value = StringReplace[value, ";" -> ","];
   If[StringMatchQ[value, RegularExpression["^\\s*$"]], Return[{}]];
   value = StringSplit[value, ","];
@@ -147,7 +205,8 @@ OEISParseTerms[raw_] := Module[{value = raw},
 ];
 
 (* Build the standard {n, value} pairs used by the package. *)
-OEISMakePairs[terms_List, offset_Integer: 1] := MapIndexed[{offset + #2[[1]] - 1, #1} &, terms];
+OEISMakePairs[terms_List, offset_Integer: 1] :=
+  MapIndexed[{offset + #2[[1]] - 1, #1} &, terms];
 
 (* OEIS reports the offset as "start,digits" (e.g. "0,4"); only the
    leading number is the actual starting index n for the data terms. *)
@@ -164,9 +223,15 @@ OEISParseOffset[raw_] := Module[{value = raw, first},
 OEISParseDateTokens[raw_] := Module[{value = raw, dateObj},
   If[ListQ[value], value = If[Length[value] > 0, First[value], ""]];
   If[!StringQ[value] || StringLength[value] < 10, Return[{ToString[value]}]];
-  dateObj = Quiet@Check[DateObject[DateList[StringTake[value, 10]], "Day"], $Failed];
+  dateObj = Quiet@Check[
+    DateObject[DateList[StringTake[value, 10]], "Day"], $Failed
+  ];
   If[dateObj === $Failed, Return[{value}]];
-  {DateString[dateObj, "MonthNameShort"], DateString[dateObj, "Day"], DateString[dateObj, "Year"]}
+  {
+    DateString[dateObj, "MonthNameShort"],
+    DateString[dateObj, "Day"],
+    DateString[dateObj, "Year"]
+  }
 ];
 
 (* Build the normalized "Entry" Association directly from an already-
@@ -180,7 +245,9 @@ OEISEntryAssociation[ID_String, entry_] := Module[
   {raw, terms, offset, description, author, date, formula},
   raw = OEISLookupValue[entry, {"data", "seq", "values", "terms"}];
   terms = OEISParseTerms[raw];
-  offset = OEISParseOffset[OEISLookupValue[entry, {"offset", "start", "from"}]];
+  offset = OEISParseOffset[
+    OEISLookupValue[entry, {"offset", "start", "from"}]
+  ];
 
   description = OEISLookupValue[entry, {"name", "title"}];
   If[MissingQ[description], description = ""];
@@ -192,7 +259,9 @@ OEISEntryAssociation[ID_String, entry_] := Module[
   date = If[MissingQ[date] || date === "", {""}, OEISParseDateTokens[date]];
 
   formula = OEISLookupValue[entry, {"formula"}];
-  formula = Which[MissingQ[formula], {}, ListQ[formula], formula, True, {formula}];
+  formula = Which[
+    MissingQ[formula], {}, ListQ[formula], formula, True, {formula}
+  ];
 
   <|
     "ID" -> ID,
@@ -225,25 +294,31 @@ OEISRequest[ID_String] := Module[{json, result},
 Options[OEISTotalNumberOfSequences] = {URL -> True};
 
 (* Return an estimate of the number of OEIS sequences when possible. *)
-OEISTotalNumberOfSequences[OptionsPattern[OEISTotalNumberOfSequences]] := OEISTotalNumberOfSequences[OptionsPattern[OEISTotalNumberOfSequences]] = Module[{urlQ, json, defaultvalue = 20000},
-  urlQ = OptionValue[URL];
-  If[Head[Element[urlQ, Booleans]] === Symbol,
-    If[!urlQ, Return[defaultvalue]];
-    json = Quiet@Check[OEISReadJSON["A000001"], $Failed];
-    If[json === $Failed, Message[OEIS::conopen, OEISServerURL]; Return[defaultvalue]];
-    Return[defaultvalue]
-    ,
-    Message[General::opttf, "URL", 1];
-    Return[$Failed]
-  ]
-];
+OEISTotalNumberOfSequences[OptionsPattern[OEISTotalNumberOfSequences]] :=
+ OEISTotalNumberOfSequences[OptionsPattern[OEISTotalNumberOfSequences]] =
+  Module[{urlQ, json, defaultvalue = 20000},
+    urlQ = OptionValue[URL];
+    If[Head[Element[urlQ, Booleans]] === Symbol,
+      If[!urlQ, Return[defaultvalue]];
+      json = Quiet@Check[OEISReadJSON["A000001"], $Failed];
+      If[json === $Failed,
+        Message[OEIS::conopen, OEISServerURL]; Return[defaultvalue]
+      ];
+      Return[defaultvalue]
+      ,
+      Message[General::opttf, "URL", 1];
+      Return[$Failed]
+    ]
+  ];
 
 OEISTotalNumberOfSequences[];
 
-(* Validate that the supplied identifier has the canonical OEIS shape, such as A000045. *)
+(* Validate that the supplied identifier has the canonical OEIS shape,
+   such as A000045. *)
 OEISValidateIDQ[ID_String] := Module[{idNumber, ok},
   idNumber = Quiet@Check[ToExpression[StringDrop[ID, 1]], $Failed];
-  ok = StringLength[ID] === 7 && StringTake[ID, 1] === "A" && NumberQ[idNumber];
+  ok = StringLength[ID] === 7 && StringTake[ID, 1] === "A" &&
+    NumberQ[idNumber];
   If[!ok, Message[OEIS::ID, ID]];
   ok
 ];
@@ -252,8 +327,10 @@ OEISValidateIDQ[ID_List] := And @@ (OEISValidateIDQ /@ ID);
 
 OEISValidateIDQ[other_] := (Message[General::string, "ID", 1]; $Failed);
 
-(* Main importer: retrieve the requested piece of information for one or more OEIS IDs. *)
-OEISImport[ID_?OEISValidateIDQ, element_ : "Data"] := Module[{entry, result, offset, raw, terms},
+(* Main importer: retrieve the requested piece of information for one
+   or more OEIS IDs. *)
+OEISImport[ID_?OEISValidateIDQ, element_ : "Data"] := Module[
+  {entry, result, offset, raw, terms},
   entry = OEISRequest[ID];
   Which[
     entry === $Failed,
@@ -264,7 +341,9 @@ OEISImport[ID_?OEISValidateIDQ, element_ : "Data"] := Module[{entry, result, off
       raw = OEISLookupValue[entry, {"data", "seq", "values", "terms"}];
       terms = OEISParseTerms[raw];
       If[terms === {}, Return[{}]];
-      offset = OEISParseOffset[OEISLookupValue[entry, {"offset", "start", "from"}]];
+      offset = OEISParseOffset[
+    OEISLookupValue[entry, {"offset", "start", "from"}]
+  ];
       result = OEISMakePairs[terms, offset];
       result,
 
@@ -285,7 +364,9 @@ OEISImport[ID_?OEISValidateIDQ, element_ : "Data"] := Module[{entry, result, off
       OEISParseDateTokens[result],
 
     element === "Image",
-      Message[OEIS::bFile, "Image data is not exposed by the official JSON API."];
+      Message[
+        OEIS::bFile, "Image data is not exposed by the official JSON API."
+      ];
       $Failed,
 
     element === "bFile",
@@ -293,7 +374,9 @@ OEISImport[ID_?OEISValidateIDQ, element_ : "Data"] := Module[{entry, result, off
       If[result === $Failed || result === {}, $Failed, result],
 
     element === "Offset" || element === "MinData",
-      offset = OEISParseOffset[OEISLookupValue[entry, {"offset", "start", "from"}]];
+      offset = OEISParseOffset[
+        OEISLookupValue[entry, {"offset", "start", "from"}]
+      ];
       offset,
 
     element === "MaxData",
@@ -328,14 +411,19 @@ SetAttributes[OEISData, {Listable}];
    directly from this one search response via OEISEntryAssociation, so
    none of the results trigger any further per-ID network fetches. *)
 OEISSearch[query_String] := OEISSearchQuery[URLEncode[query]];
-OEISSearch[query : {__?NumericQ}] := OEISSearchQuery[StringRiffle[ToString /@ query, ","]];
+OEISSearch[query : {__?NumericQ}] :=
+  OEISSearchQuery[StringRiffle[ToString /@ query, ","]];
 
 OEISSearchQuery[q_String] := Module[{json, entries},
   json = OEISReadJSONQuery[q];
-  If[json === $Failed, Message[OEIS::conopen, OEISQueryURL[q]]; Return[$Failed]];
+  If[json === $Failed,
+    Message[OEIS::conopen, OEISQueryURL[q]]; Return[$Failed]
+  ];
   entries = OEISGetResults[json];
   If[entries === {}, Return[{}]];
-  OEISEntryAssociation[OEISFormatID[OEISLookupValue[#, {"number"}]], #] & /@ entries
+  OEISEntryAssociation[
+    OEISFormatID[OEISLookupValue[#, {"number"}]], #
+  ] & /@ entries
 ];
 
 (* IDs of sequences OEIS cross-references from this one's "xref" field
@@ -344,11 +432,16 @@ OEISSearchQuery[q_String] := Module[{json, entries},
    in the xref text; duplicates removed. *)
 OEISRelated[ID_?OEISValidateIDQ] := Module[{entry, xref},
   entry = OEISRequest[ID];
-  If[entry === $Failed, Message[OEIS::conopen, OEISJSONURL[ID]]; Return[$Failed]];
+  If[entry === $Failed,
+    Message[OEIS::conopen, OEISJSONURL[ID]]; Return[$Failed]
+  ];
   xref = OEISLookupValue[entry, {"xref"}];
   If[MissingQ[xref], Return[{}]];
   If[!ListQ[xref], xref = {xref}];
-  DeleteDuplicates[DeleteCases[StringCases[StringRiffle[xref, " "], RegularExpression["A[0-9]{6}"]], ID]]
+  DeleteDuplicates[DeleteCases[
+    StringCases[StringRiffle[xref, " "], RegularExpression["A[0-9]{6}"]],
+    ID
+  ]]
 ];
 
 (* A Graph of ID and the sequences it cross-references (from
@@ -378,7 +471,8 @@ OEISGraph[ID_?OEISValidateIDQ] := Module[{related},
    upper bound (OEIS held ~397,692 sequences as of 2026-07-23) so this
    keeps working without adjustment as the database grows; it only
    costs a few extra retries once the real max is closer to it. *)
-OEISRandom[] := Module[{maxAttempts = 25, maxID = 420000, id, entry, found = $Failed},
+OEISRandom[] := Module[
+  {maxAttempts = 25, maxID = 420000, id, entry, found = $Failed},
   Do[
     id = OEISFormatID[RandomInteger[{1, maxID}]];
     entry = OEISRequest[id];
@@ -391,8 +485,10 @@ OEISRandom[] := Module[{maxAttempts = 25, maxID = 420000, id, entry, found = $Fa
 
 Options[OEISURL] = {URL -> True, bFile -> False};
 
-(* Build the sequence URL or the b-file URL, depending on the chosen option. *)
-OEISURL[ID_?OEISValidateIDQ, OptionsPattern[OEISURL]] := Module[{urlQ, bfileQ, url = "", result = "", myid = ID},
+(* Build the sequence URL or the b-file URL, depending on the chosen
+   option. *)
+OEISURL[ID_?OEISValidateIDQ, OptionsPattern[OEISURL]] := Module[
+  {urlQ, bfileQ, url = "", result = "", myid = ID},
   urlQ = OptionValue[URL];
   bfileQ = OptionValue[bFile];
   If[!(Head[Element[bfileQ, Booleans]] === Symbol),
@@ -412,36 +508,154 @@ OEISURL[ID_?OEISValidateIDQ, OptionsPattern[OEISURL]] := Module[{urlQ, bfileQ, u
 Options[OEISFunction] = {AddHelp -> True, bFile -> True, Output -> True};
 
 (* Create a function with the OEIS ID and preload the retrieved values. *)
-OEISFunction[ID_?OEISValidateIDQ, OptionsPattern[OEISFunction]] := Module[{descriptionloaded, dataloaded, bfileloaded, bfileQ, addhelpQ, outputQ},
+OEISFunction[ID_?OEISValidateIDQ, OptionsPattern[OEISFunction]] := Module[
+  {descriptionloaded, dataloaded, bfileloaded, bfileQ, addhelpQ, outputQ},
   addhelpQ = OptionValue[AddHelp];
   bfileQ = OptionValue[bFile];
   outputQ = OptionValue[Output];
-  If[!(Head[Element[addhelpQ, Booleans]] === Symbol), Message[General::opttf, "AddHelp", addhelpQ]; Return[$Failed]];
-  If[!(Head[Element[bfileQ, Booleans]] === Symbol), Message[General::opttf, "bFile", bfileQ]; Return[$Failed]];
-  If[!(Head[Element[outputQ, Booleans]] === Symbol), Message[General::opttf, "Output", outputQ]; Return[$Failed]];
+  If[!(Head[Element[addhelpQ, Booleans]] === Symbol),
+    Message[General::opttf, "AddHelp", addhelpQ]; Return[$Failed]
+  ];
+  If[!(Head[Element[bfileQ, Booleans]] === Symbol),
+    Message[General::opttf, "bFile", bfileQ]; Return[$Failed]
+  ];
+  If[!(Head[Element[outputQ, Booleans]] === Symbol),
+    Message[General::opttf, "Output", outputQ]; Return[$Failed]
+  ];
 
   descriptionloaded = Quiet[OEISImport[ID, "Description"]];
   If[descriptionloaded === $Failed || descriptionloaded === "",
     Return[$Failed],
     If[addhelpQ,
-      ToExpression[ID <> "::usage=\"" <> StringReplace[descriptionloaded, "\"" -> "\\\""] <> "\";"]
+      ToExpression[
+        ID <> "::usage=\"" <>
+        StringReplace[descriptionloaded, "\"" -> "\\\""] <> "\";"
+      ]
     ];
     If[bfileQ,
       bfileloaded = Quiet[OEISImport[ID, "bFile"]],
       bfileloaded = {}
     ];
-    If[bfileloaded === $Failed || !bfileQ, dataloaded = OEISImport[ID, "Data"], dataloaded = bfileloaded];
-    Scan[With[{id = ID, n = #[[1]], v = #[[2]]}, ToExpression[id <> "[" <> ToString[n] <> "] = " <> ToString[v] <> ";"]] &, dataloaded];
+    If[bfileloaded === $Failed || !bfileQ,
+      dataloaded = OEISImport[ID, "Data"],
+      dataloaded = bfileloaded
+    ];
+    Scan[
+      With[{id = ID, n = #[[1]], v = #[[2]]},
+        ToExpression[
+          id <> "[" <> ToString[n] <> "] = " <> ToString[v] <> ";"
+        ]
+      ] &,
+      dataloaded
+    ];
     If[outputQ,
       Print[ID, "(n): ", descriptionloaded];
       Print["Link-1: ", Hyperlink[OEISURL[ID]]];
-      If[bfileQ && bfileloaded =!= $Failed, Print["Link-2: ", Hyperlink[OEISURL[ID, bFile -> True]]]];
+      If[bfileQ && bfileloaded =!= $Failed,
+        Print["Link-2: ", Hyperlink[OEISURL[ID, bFile -> True]]]
+      ];
       Print["Help Added: ", addhelpQ || descriptionloaded === $Failed];
-      Print["Loaded data from bFile: ", bfileQ && bfileloaded =!= $Failed];
-      Print["Loaded data from Sequence: ", !bfileQ || bfileloaded === $Failed];
-      Print["Data available: Table of n, ", ID, "(n) for n=", First[First[dataloaded]], "..", First[Last[dataloaded]]]
+      Print[
+        "Loaded data from bFile: ", bfileQ && bfileloaded =!= $Failed
+      ];
+      Print[
+        "Loaded data from Sequence: ",
+        !bfileQ || bfileloaded === $Failed
+      ];
+      Print[
+        "Data available: Table of n, ", ID, "(n) for n=",
+        First[First[dataloaded]], "..", First[Last[dataloaded]]
+      ]
     ]
   ]
+];
+
+Options[OEISCode] = {Define -> True, Output -> True};
+
+(* Retrieves OEIS's own "Mathematica" program listing for ID -- a field
+   separate from the multi-language "program" field -- and defines it
+   in the current session under the symbol ID, the same way copying
+   that code from the sequence's OEIS page and pasting it into a
+   notebook would, just automated. When OEIS lists several alternative
+   programs for the same sequence, only the first one is used; it is
+   extracted structurally (via HoldComplete/HoldForm, never evaluated
+   during extraction) so later alternatives are never run just to get
+   at the first one.
+
+   OEIS's own convention names the sequence function "a" (as in
+   a(n)); that standalone token is renamed to ID throughout before
+   evaluation, so a genuine "a[n_] := ..." definition becomes
+   "ID[n_] := ..." and stays callable under the right name. Not every
+   listed program follows that convention -- many are bare expressions
+   like Table[...] or Fibonacci[Range[...]] with no "a" at all -- in
+   which case ID is instead bound directly (ID := ...) to whatever the
+   program evaluates to.
+
+   Unlike every other function here, this runs third-party,
+   community-submitted code, not data from the official JSON API: the
+   code is printed before it runs (unless Output -> False) so it can
+   be reviewed, and Define -> False fetches and returns the renamed
+   source as a string without evaluating it at all. Treat code
+   retrieved this way with the same judgment as any other code copied
+   from the web. *)
+OEISCode[ID_?OEISValidateIDQ, OptionsPattern[OEISCode]] := Module[
+  {
+    entry, mathLines, defineQ, outputQ, rawText, held, firstText,
+    renamed, idSym, result
+  },
+
+  defineQ = OptionValue[Define];
+  outputQ = OptionValue[Output];
+  If[!(Head[Element[defineQ, Booleans]] === Symbol),
+    Message[General::opttf, "Define", defineQ]; Return[$Failed]
+  ];
+  If[!(Head[Element[outputQ, Booleans]] === Symbol),
+    Message[General::opttf, "Output", outputQ]; Return[$Failed]
+  ];
+
+  entry = OEISRequest[ID];
+  If[entry === $Failed,
+    Message[OEIS::conopen, OEISJSONURL[ID]]; Return[$Failed]
+  ];
+
+  mathLines = OEISLookupValue[entry, {"mathematica"}];
+  If[MissingQ[mathLines] || mathLines === {},
+    Message[OEIS::nomath, ID]; Return[$Failed]
+  ];
+  If[!ListQ[mathLines], mathLines = {mathLines}];
+  rawText = StringRiffle[mathLines, "\n"];
+
+  held = Quiet[
+    Check[ToExpression[rawText, InputForm, HoldComplete], $Failed]
+  ];
+  If[held === $Failed || Length[held] === 0,
+    Message[OEIS::codeparse, ID]; Return[$Failed]
+  ];
+
+  (* Extract just the first alternative's source text, structurally --
+     HoldForm never lets it evaluate -- then strip the "HoldForm[" ...
+     "]" wrapper that stringifying it added. *)
+  firstText = ToString[Extract[held, {1}, HoldForm], InputForm];
+  firstText = StringTrim[StringDrop[
+    StringDrop[firstText, StringLength["HoldForm["]], -1
+  ]];
+
+  renamed = StringReplace[firstText, RegularExpression["\\ba\\b"] -> ID];
+
+  If[outputQ, Print["OEIS Mathematica program for ", ID, ":\n", renamed]];
+
+  If[!defineQ, Return[renamed]];
+
+  idSym = Symbol[ID];
+  result = If[StringStartsQ[renamed, ID <> "["],
+    Quiet[Check[ToExpression[renamed], $Failed]],
+    Quiet[Check[ToExpression[ID <> " := (" <> renamed <> ")"], $Failed]]
+  ];
+  If[result === $Failed,
+    Message[OEIS::codeparse, ID]; Return[$Failed]
+  ];
+
+  idSym
 ];
 
 (* A single citation string for one ID, in the same formats OEISExport
@@ -457,7 +671,15 @@ OEISCitation[ID_?OEISValidateIDQ, format_String : "BibTeX"] := Module[
   If[Length[date] != 1, month = date[[1]]; year = date[[3]]];
   Which[
     format === "BibTeX",
-      "@MISC{oeis" <> ID <> "," <> "\n" <> "AUTHOR={" <> author <> "}," <> "\n" <> "TITLE={The {O}n-{L}ine {E}ncyclopedia of {I}nteger {S}equences}," <> "\n" <> "HOWPUBLISHED={\\href{" <> OEISServerURL <> ID <> "}{" <> ID <> "}}," <> "\n" <> "MONTH={" <> month <> "}," <> "\n" <> "YEAR={" <> year <> "}," <> "\n" <> "NOTE={" <> description <> "}" <> "\n" <> "}" <> "\n",
+      "@MISC{oeis" <> ID <> "," <> "\n" <>
+      "AUTHOR={" <> author <> "}," <> "\n" <>
+      "TITLE={The {O}n-{L}ine {E}ncyclopedia of {I}nteger " <>
+        "{S}equences}," <> "\n" <>
+      "HOWPUBLISHED={\\href{" <> OEISServerURL <> ID <> "}{" <> ID <>
+        "}}," <> "\n" <>
+      "MONTH={" <> month <> "}," <> "\n" <>
+      "YEAR={" <> year <> "}," <> "\n" <>
+      "NOTE={" <> description <> "}" <> "\n" <> "}" <> "\n",
 
     format === "Wiki" || format === "MediaWiki",
       "* {{oeis|" <> ID <> "}}: " <> description,
@@ -468,24 +690,40 @@ OEISCitation[ID_?OEISValidateIDQ, format_String : "BibTeX"] := Module[
   ]
 ];
 
-(* Export OEIS content in several useful formats such as help code, data files and citations. *)
-OEISExport[ID_?OEISValidateIDQ, filename_] := Module[{myfileextension = ToLowerCase[FileExtension[filename]], myID, myhelpstring, myfilename, dataloaded, mybibtex, myhtmlcode, mywikicode},
+(* Export OEIS content in several useful formats such as help code,
+   data files and citations. *)
+OEISExport[ID_?OEISValidateIDQ, filename_] := Module[
+  {
+    myfileextension = ToLowerCase[FileExtension[filename]], myID,
+    myhelpstring, myfilename, dataloaded, mybibtex, myhtmlcode,
+    mywikicode
+  },
   Which[
     MemberQ[{"gp", "m"}, myfileextension],
       If[ListQ[ID], myID = ID, myID = {ID}];
-      myhelpstring = StringJoin[# , "::usage=\"", #, "[n]: ", OEISImport[#, "Description"], "\";"] & /@ myID;
+      myhelpstring = StringJoin[
+        #, "::usage=\"", #, "[n]: ", OEISImport[#, "Description"], "\";"
+      ] & /@ myID;
       Export[filename, myhelpstring, "Text"],
 
     MemberQ[{"txt", "xls", "csv", "tsv", "dat"}, myfileextension],
       If[ListQ[ID], myID = ID, myID = {ID}];
-      If[Length[myID] > 1, myfilename = Function[# <> "_" <> filename], myfilename = Function[filename]];
+      If[Length[myID] > 1,
+        myfilename = Function[# <> "_" <> filename],
+        myfilename = Function[filename]
+      ];
       dataloaded = Quiet[OEISImport[#, "bFile"]];
       If[dataloaded === $Failed, dataloaded = OEISImport[#, "Data"]];
       Export[myfilename[#], dataloaded] & /@ myID,
 
-    MemberQ[{"jpg", "jpeg", "jp2", "j2k", "bmp", "pgn", "gif", "tiff", "tif"}, myfileextension],
+    MemberQ[
+      {"jpg", "jpeg", "jp2", "j2k", "bmp", "pgn", "gif", "tiff", "tif"},
+      myfileextension
+    ],
       If[ListQ[ID],
-        Export[# <> "_" <> filename, OEISImport[#, "Image"], "Image"] & /@ ID,
+        Export[
+          # <> "_" <> filename, OEISImport[#, "Image"], "Image"
+        ] & /@ ID,
         Export[filename, OEISImport[ID, "Image"], "Image"]
       ],
 
@@ -497,11 +735,17 @@ OEISExport[ID_?OEISValidateIDQ, filename_] := Module[{myfileextension = ToLowerC
     MemberQ[{"htm", "html"}, myfileextension],
       If[ListQ[ID], myID = ID, myID = {ID}];
       myID = ({#, Part[myID, #]} & /@ Range[Length[myID]]);
-      myhtmlcode = (Module[{separator, myauthor, mydescription, mycitation},
+      myhtmlcode = (Module[
+        {separator, myauthor, mydescription, mycitation},
         myauthor = Flatten[OEISImport[#[[2]], "Author"]];
         If[Length[myauthor] == 1, separator = ", ", separator = ""];
         mydescription = OEISImport[#[[2]], "Description"];
-        mycitation = "<a name=\"oeis" <> ToString[#[[2]]] <> "\">[" <> ToString[#[[1]]] <> "]-</a> " <> myauthor <> separator <> "The On-Line Encyclopedia of Integer Sequences. " <> "<a href=\"" <> OEISServerURL <> ToString[#[[2]]] <> "\">" <> ToString[#[[2]]] <> "</a>: " <> mydescription <> "<br/>";
+        mycitation =
+          "<a name=\"oeis" <> ToString[#[[2]]] <> "\">[" <>
+          ToString[#[[1]]] <> "]-</a> " <> myauthor <> separator <>
+          "The On-Line Encyclopedia of Integer Sequences. " <>
+          "<a href=\"" <> OEISServerURL <> ToString[#[[2]]] <> "\">" <>
+          ToString[#[[2]]] <> "</a>: " <> mydescription <> "<br/>";
         mycitation
       ]) & /@ myID;
       Export[filename, myhtmlcode, "Text"],
@@ -533,10 +777,15 @@ OEISExport[ID_?OEISValidateIDQ, filename_] := Module[{myfileextension = ToLowerC
    is always honored as given, and outside a front end (e.g. under
    wolframscript) an omitted/bare filename falls back to the kernel's
    working directory, exactly as before. *)
-OEISbFile[ID_?OEISValidateIDQ, VMax_Integer, filename___] := Module[{mybfile, mybfilename, mydata, mymindata, idsymbol, predefinedQ, givenName, nbDir},
+OEISbFile[ID_?OEISValidateIDQ, VMax_Integer, filename___] := Module[
+  {
+    mybfile, mybfilename, mydata, mymindata, idsymbol, predefinedQ,
+    givenName, nbDir
+  },
   mymindata = OEISImport[ID, "MinData"];
   If[!IntegerQ[mymindata], mymindata = 1];
-  givenName = If[{filename} === {} || {filename} === {"Null"} || {filename} === {""},
+  givenName = If[
+    {filename} === {} || {filename} === {"Null"} || {filename} === {""},
     OEISURL[ID, URL -> False, bFile -> True],
     First[{filename}]
   ];
@@ -546,15 +795,20 @@ OEISbFile[ID_?OEISValidateIDQ, VMax_Integer, filename___] := Module[{mybfile, my
     givenName
   ];
   idsymbol = Symbol[ID];
-  predefinedQ = DownValues[Evaluate[idsymbol]] =!= {} || OwnValues[Evaluate[idsymbol]] =!= {};
+  predefinedQ = DownValues[Evaluate[idsymbol]] =!= {} ||
+    OwnValues[Evaluate[idsymbol]] =!= {};
   If[!predefinedQ, OEISFunction[ID, Output -> False]];
   mydata = Select[
     Table[{n, Quiet[idsymbol[n]]}, {n, mymindata, VMax}],
     NumericQ[#[[2]]] &
   ];
   If[mydata === {}, Return[$Failed]];
-  mybfile = OpenWrite[mybfilename, BinaryFormat -> True, CharacterEncoding -> "Unicode"];
-  WriteString[mybfile, ToString[#[[1]]] <> " " <> ToString[#[[2]]] <> "\n"] & /@ mydata;
+  mybfile = OpenWrite[
+    mybfilename, BinaryFormat -> True, CharacterEncoding -> "Unicode"
+  ];
+  WriteString[
+    mybfile, ToString[#[[1]]] <> " " <> ToString[#[[2]]] <> "\n"
+  ] & /@ mydata;
   Close[mybfile]
 ];
 
@@ -570,12 +824,14 @@ OEISbFile[ID_?OEISValidateIDQ, VMax_Integer, filename___] := Module[{mybfile, my
    costs one network round-trip. *)
 OEISSequence[ID_?OEISValidateIDQ]["ID"] := ID;
 OEISSequence[ID_?OEISValidateIDQ]["Entry"] := OEISImport[ID, "Entry"];
-OEISSequence[ID_?OEISValidateIDQ]["Description"] := OEISImport[ID, "Description"];
+OEISSequence[ID_?OEISValidateIDQ]["Description"] :=
+  OEISImport[ID, "Description"];
 OEISSequence[ID_?OEISValidateIDQ]["Author"] := OEISImport[ID, "Author"];
 OEISSequence[ID_?OEISValidateIDQ]["Date"] := OEISImport[ID, "Date"];
 OEISSequence[ID_?OEISValidateIDQ]["Offset"] := OEISImport[ID, "Offset"];
 OEISSequence[ID_?OEISValidateIDQ]["Data"] := OEISImport[ID, "Data"];
-OEISSequence[ID_?OEISValidateIDQ]["Formula"] := OEISImport[ID, "Entry"]["Formula"];
+OEISSequence[ID_?OEISValidateIDQ]["Formula"] :=
+  OEISImport[ID, "Entry"]["Formula"];
 OEISSequence[ID_?OEISValidateIDQ]["Related"] := OEISRelated[ID];
 OEISSequence[ID_?OEISValidateIDQ]["Graph"] := OEISGraph[ID];
 OEISSequence[ID_?OEISValidateIDQ]["Citation"] := OEISCitation[ID, "BibTeX"];
@@ -584,25 +840,34 @@ OEISSequence[ID_?OEISValidateIDQ]["URL"] := OEISURL[ID];
 (* Just the a(n) values, dropping the n index OEISImport[ID,"Data"] pairs
    with -- a natural complement to "Data" for callers who only want the
    numbers themselves. *)
-OEISSequence[ID_?OEISValidateIDQ]["Values"] := Module[{data = OEISImport[ID, "Data"]},
+OEISSequence[ID_?OEISValidateIDQ]["Values"] := Module[
+  {data = OEISImport[ID, "Data"]},
   If[data === $Failed || data === {}, data, data[[All, 2]]]
 ];
 
-OEISSequence[ID_?OEISValidateIDQ]["Keywords"] := Module[{entry = OEISRequest[ID], keyword},
+OEISSequence[ID_?OEISValidateIDQ]["Keywords"] := Module[
+  {entry = OEISRequest[ID], keyword},
   If[entry === $Failed, Return[$Failed]];
   keyword = OEISLookupValue[entry, {"keyword"}];
   If[MissingQ[keyword], {}, StringSplit[keyword, ","]]
 ];
 
-OEISSequence[ID_?OEISValidateIDQ]["References"] := Module[{entry = OEISRequest[ID], reference},
+OEISSequence[ID_?OEISValidateIDQ]["References"] := Module[
+  {entry = OEISRequest[ID], reference},
   If[entry === $Failed, Return[$Failed]];
   reference = OEISLookupValue[entry, {"reference"}];
-  Which[MissingQ[reference], {}, ListQ[reference], reference, True, {reference}]
+  Which[
+    MissingQ[reference], {}, ListQ[reference], reference, True, {reference}
+  ]
 ];
 
-OEISSequence[ID_?OEISValidateIDQ]["Plot"] := Module[{data = OEISImport[ID, "Data"]},
+OEISSequence[ID_?OEISValidateIDQ]["Plot"] := Module[
+  {data = OEISImport[ID, "Data"]},
   If[data === $Failed || data === {}, $Failed,
-    ListPlot[data, PlotLabel -> ID, Frame -> True, FrameLabel -> {"n", "a(n)"}, Joined -> True]
+    ListPlot[
+      data, PlotLabel -> ID, Frame -> True,
+      FrameLabel -> {"n", "a(n)"}, Joined -> True
+    ]
   ]
 ];
 

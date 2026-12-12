@@ -1,0 +1,87 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 11.2' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       158,          7]
+NotebookDataLength[      2603,         78]
+NotebookOptionsPosition[      1521,         55]
+NotebookOutlinePosition[      1859,         70]
+CellTagsIndexPosition[      1816,         67]
+WindowTitle->OEISCode
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell["OEISCode", "ObjectName"],
+
+Cell["\<\
+OEISCode[id] retrieves the Mathematica program OEIS lists for id and defines \
+it in the current session under the name id, so it can be reused directly. \
+This runs third-party, community-submitted code from OEIS, not data from the \
+official JSON API -- the code is printed before it runs (unless Output -> \
+False) so it can be reviewed, and Define -> False fetches and returns the \
+renamed source as a string without evaluating it.\
+\>", "Usage"],
+
+Cell["Options", "Subsubsection"],
+
+Cell["\<\
+Define -> True
+Output -> True\
+\>", "Text"],
+
+Cell[CellGroupData[{
+
+Cell["Basic Examples", "ExampleSection"],
+
+Cell["OEISCode[\"A000108\", Output -> False]", "Input"],
+
+Cell["\<\
+{1, 1, 2, 5, 14, 42, 132, 429, 1430, 4862, 16796, 58786} (* ... 21 terms \
+total *)\
+\>", "Output"]
+}, Open  ]],
+
+Cell["See Also", "SeeAlsoSection"],
+
+Cell["OEISFunction  \[FilledSmallSquare]  OEISImport", "SeeAlso"]
+},
+WindowTitle->"OEISCode",
+TaggingRules->Association["Paclet" -> "OEIS"],
+FrontEndVersion->"11.2 for Linux x86 (64-bit) (September 10, 2017)",
+StyleDefinitions->"Reference.nb"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[580, 21, 30, 0, 70, "ObjectName",ExpressionUUID->"aa4ce4da-5741-4ae5-a02c-57e8b42c4d0a"],
+Cell[613, 23, 461, 7, 70, "Usage",ExpressionUUID->"fa030208-1b1b-4118-8994-ee1cd56d1ba6"],
+Cell[1077, 32, 32, 0, 70, "Subsubsection",ExpressionUUID->"3ba13450-992e-4c19-8ed4-9ce9306f24d2"],
+Cell[1112, 34, 53, 3, 70, "Text",ExpressionUUID->"1abc4b70-43bc-467a-b72d-694701c11fb4"],
+Cell[CellGroupData[{
+Cell[1190, 41, 40, 0, 70, "ExampleSection",ExpressionUUID->"4497d61b-7c99-42a8-a8d8-1cfcfe9bad52"],
+Cell[1233, 43, 55, 0, 70, "Input",ExpressionUUID->"01eddf67-a0ed-4988-adaa-75084e437bc2"],
+Cell[1291, 45, 109, 3, 70, "Output",ExpressionUUID->"95173377-07d5-4b39-b769-41d2aec47051"]
+}, Open  ]],
+Cell[1415, 51, 34, 0, 70, "SeeAlsoSection",ExpressionUUID->"12218b19-5f73-4cef-bf71-104da9c7bb33"],
+Cell[1452, 53, 65, 0, 70, "SeeAlso",ExpressionUUID->"58038c37-2369-4d0b-a257-f2527bc1c29b"]
+}
+]
+*)
+
+(* End of internal cache information *)

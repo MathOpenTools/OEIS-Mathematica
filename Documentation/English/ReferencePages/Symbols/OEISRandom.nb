@@ -58,15 +58,15 @@ CellTagsIndex->{}
 *)
 (*NotebookFileOutline
 Notebook[{
-Cell[582, 21, 32, 0, 70, "ObjectName",ExpressionUUID->"cc57f592-241b-4c50-bc1b-9f966803a356"],
-Cell[617, 23, 106, 3, 70, "Usage",ExpressionUUID->"b83b5e3e-9ec9-441e-84f9-3a2d4d8e0362"],
+Cell[582, 21, 32, 0, 70, "ObjectName",ExpressionUUID->"23d62d42-9d05-42a9-9704-f6ebca2d5ff2"],
+Cell[617, 23, 106, 3, 70, "Usage",ExpressionUUID->"099905bb-4765-4904-a236-6958df20585f"],
 Cell[CellGroupData[{
-Cell[748, 30, 40, 0, 70, "ExampleSection",ExpressionUUID->"69819329-5769-4c9e-8d6f-8364024882b6"],
-Cell[791, 32, 35, 0, 70, "Input",ExpressionUUID->"9a259de0-24d1-4919-83db-8ade207ff6dc"],
-Cell[829, 34, 110, 3, 70, "Output",ExpressionUUID->"41030ab7-81aa-41ba-9a19-66021d88e474"]
+Cell[748, 30, 40, 0, 70, "ExampleSection",ExpressionUUID->"50e9eb91-3063-48ab-9dc3-651b9d5308b8"],
+Cell[791, 32, 35, 0, 70, "Input",ExpressionUUID->"b3d445d3-9288-472d-b83f-2e32d9779c31"],
+Cell[829, 34, 110, 3, 70, "Output",ExpressionUUID->"e40bfe38-310b-4829-b213-4d822b02682b"]
 }, Open  ]],
-Cell[954, 40, 34, 0, 70, "SeeAlsoSection",ExpressionUUID->"ad916db0-6719-44c9-bd01-3ddb4674b9fc"],
-Cell[991, 42, 61, 0, 70, "SeeAlso",ExpressionUUID->"84639249-8df9-4a27-99f4-3690b4877d86"]
+Cell[954, 40, 34, 0, 70, "SeeAlsoSection",ExpressionUUID->"45250adf-99aa-4e63-86c7-b3626ae458bd"],
+Cell[991, 42, 61, 0, 70, "SeeAlso",ExpressionUUID->"927d5642-641f-4cac-8b79-90a61b20ff95"]
 }
 ]
 *)

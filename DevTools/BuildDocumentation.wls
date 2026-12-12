@@ -136,6 +136,16 @@ MakeReferencePage[
 ];
 
 MakeReferencePage[
+  "OEISCode",
+  "OEISCode[id] retrieves the Mathematica program OEIS lists for id and defines it in the current session under the name id, so it can be reused directly. This runs third-party, community-submitted code from OEIS, not data from the official JSON API -- the code is printed before it runs (unless Output -> False) so it can be reviewed, and Define -> False fetches and returns the renamed source as a string without evaluating it.",
+  {{"Define", "True"}, {"Output", "True"}},
+  {
+    "OEISCode[\"A000108\", Output -> False]"
+  },
+  {"OEISFunction", "OEISImport"}
+];
+
+MakeReferencePage[
   "OEISExport",
   "OEISExport[id,filename] exports OEIS content for id to filename, in a format chosen from the file extension: \".m\"/\".gp\" (usage message code), \".txt\"/\".csv\"/\".tsv\"/\".dat\" (data), image formats, \".bib\" (BibTeX citation), \".html\" and \".wiki\" (MediaWiki citation).",
   {},
@@ -246,6 +256,7 @@ guideNb = Notebook[
     Cell["Retrieve sequence data", "GuideFunctionsSubsection"],
     GuideEntry["OEISImport", "retrieve data, description, author, date or offset for a sequence"],
     GuideEntry["OEISFunction", "materialize id[n] in your session, preloaded from OEIS"],
+    GuideEntry["OEISCode", "retrieve OEIS's own Mathematica program for id and define it under that name"],
 
     Cell["Export and generate files", "GuideFunctionsSubsection"],
     GuideEntry["OEISExport", "export sequence data or citations to .m, .txt, .bib, .html, .wiki, images"],

@@ -53,6 +53,40 @@ Needs["OEIS`"]
 Get["/path/to/OEIS-Mathematica/OEIS.m"]
 ```
 
+## Using OEIS.m with Mathics (no Wolfram license needed)
+
+[Mathics3](https://mathics.org) is a free, open-source, pip-installable
+implementation of the Wolfram Language. It can load and run `OEIS.m`, but
+with real limitations verified directly against Mathics3 10.0.1 -- worth
+knowing before relying on it:
+
+```
+pip install Mathics3
+mathics -f OEIS.m   # or Get["/path/to/OEIS-Mathematica/OEIS.m"] interactively
+```
+
+**Works:** everything that doesn't touch the network --
+`OEISValidateIDQ`, `OEISURL`, `OEISServerURL`.
+
+**Does not work:** everything that needs live OEIS data -- `OEISImport`,
+`OEISFunction`, `OEISExport`, `OEISbFile`, `OEISData`, `OEISSearch`,
+`OEISRelated`, `OEISGraph`, `OEISRandom`, `OEISCode`, `OEISSequence`,
+and `OEISCitation`/`Dataset`-style use built on top of any of these.
+Mathics3's `Import` doesn't fetch live URLs (`Import["https://...",
+"RawJSON"]` returns `$Failed`), and `RunProcess` -- the `curl` fallback
+`OEIS.m` uses when Mathematica's own HTTP client is broken -- isn't
+implemented at all, so there's no working path to the network. Each
+call fails cleanly with `$Failed`/`OEIS::conopen` rather than crashing,
+but no real sequence data ever comes back. `VerificationTest`/
+`TestReport` aren't implemented either, so `Tests/*.wlt` can't run here
+(see [Testing](#testing) for the hand-ported offline-only mirror CI uses).
+
+In short: Mathics3 is useful for exploring the package's pure
+ID-validation/URL-building logic, or for a license-free CI check, but
+not as a substitute for a real Wolfram Engine if you actually want OEIS
+data. For that, use a licensed `wolframscript`/Mathematica/Wolfram
+Engine -- any of the [Install](#install) methods above.
+
 ## Tutorial
 
 A full walkthrough with real, verified output is available at
@@ -102,6 +136,7 @@ OEISImport["A000045", "Description"]
 - OEISImport
 - OEISURL
 - OEISFunction
+- OEISCode
 - OEISExport
 - OEISbFile
 - OEISData

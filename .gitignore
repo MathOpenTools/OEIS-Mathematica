@@ -37,6 +37,10 @@ README.html
 # Regenerated each run by test/OEISTutorial.wl -- not source.
 /test/A000045.m
 
+# Personal, machine-specific install convenience script (symlinks this
+# checkout into ~/.Mathematica/Applications) -- not part of the package.
+/install-local.sh
+
 # The Quarto handbook (source + rendered PDF) lives one level up, in
 # the project root next to this repo checkout -- not inside the repo.
 
