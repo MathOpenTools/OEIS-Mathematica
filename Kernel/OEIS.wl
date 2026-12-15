@@ -36,6 +36,7 @@ OEIS:                               https://oeis.org/
 (* :Licence:
     OEIS.m: Wolfram Language package for working with OEIS data.
     Copyright (C) 2026 Enrique Pérez Herrero
+    Copyright (C) 2026 MathOpenTools
 *)
 
 BeginPackage["OEIS`"];
