@@ -1,6 +1,6 @@
 {
   "title": "OEIS.m: A Wolfram Language package for the On-Line Encyclopedia of Integer Sequences",
-  "description": "Retrieve, export and generate b-files for OEIS sequence data through the official JSON API, from the Wolfram Language. Installable as a paclet; see README.md and the tutorial at https://oeistools.github.io/OEIS-Mathematica/ for usage.",
+  "description": "Retrieve, export and generate b-files for OEIS sequence data through the official JSON API, from the Wolfram Language. Installable as a paclet; see README.md and the tutorial at https://mathopentools.github.io/OEIS-Mathematica/ for usage.",
   "creators": [
     {
       "name": "Pérez Herrero, Enrique",
@@ -27,7 +27,7 @@
     },
     {
       "relation": "isSupplementTo",
-      "identifier": "https://oeistools.github.io/OEIS-Mathematica/",
+      "identifier": "https://mathopentools.github.io/OEIS-Mathematica/",
       "resource_type": "publication-other",
       "scheme": "url"
     }

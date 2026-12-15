@@ -4,17 +4,17 @@ Everything referenced in this handbook, in one place.
 
 | Resource | Link |
 |---|---|
-| GitHub Repository | <https://github.com/oeistools/OEIS-Mathematica> |
-| Tutorial (GitHub Pages) | <https://oeistools.github.io/OEIS-Mathematica/> |
-| Function Index | <https://oeistools.github.io/OEIS-Mathematica/functions.html> |
-| Latest paclet release | <https://github.com/oeistools/OEIS-Mathematica/releases/latest> |
-| Runnable tutorial script | <https://github.com/oeistools/OEIS-Mathematica/blob/main/test/OEISTutorial.wl> |
+| GitHub Repository | <https://github.com/MathOpenTools/OEIS-Mathematica> |
+| Tutorial (GitHub Pages) | <https://mathopentools.github.io/OEIS-Mathematica/> |
+| Function Index | <https://mathopentools.github.io/OEIS-Mathematica/functions.html> |
+| Latest paclet release | <https://github.com/MathOpenTools/OEIS-Mathematica/releases/latest> |
+| Runnable tutorial script | <https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/test/OEISTutorial.wl> |
 | Tutorial notebook | `Documentation/English/Tutorials/OEIS.nb` |
 | Guide & reference pages | `Documentation/English/Guides/OEIS.nb` |
 | Original OEIS wiki page | <https://oeis.org/wiki/User:Enrique_P%C3%A9rez_Herrero/OEIS_Package> |
-| Changelog | <https://github.com/oeistools/OEIS-Mathematica/blob/main/CHANGELOG.md> |
+| Changelog | <https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/CHANGELOG.md> |
 | OEIS itself | <https://oeis.org> |
 
 : {tbl-colwidths="[32,68]"}
 
-*OEIS.m Handbook · built from OEIS-Mathematica v3.1.0 · [github.com/oeistools/OEIS-Mathematica](https://github.com/oeistools/OEIS-Mathematica)*
+*OEIS.m Handbook · built from OEIS-Mathematica v3.1.0 · [github.com/MathOpenTools/OEIS-Mathematica](https://github.com/MathOpenTools/OEIS-Mathematica)*

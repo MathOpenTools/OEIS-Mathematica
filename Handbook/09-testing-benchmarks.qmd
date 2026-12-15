@@ -18,4 +18,4 @@ CI (`.github/workflows/mathics-offline.yml`) runs the ID-validation/URL-building
 wolframscript -file Benchmarks/Benchmark.wls
 ```
 
-See [Benchmarks/Benchmark.nb](https://github.com/oeistools/OEIS-Mathematica/blob/main/Benchmarks/Benchmark.nb) for a notebook with captured timings and a chart (regenerate with `wolframscript -file DevTools/BuildBenchmarkNotebook.wls`).
+See [Benchmarks/Benchmark.nb](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Benchmarks/Benchmark.nb) for a notebook with captured timings and a chart (regenerate with `wolframscript -file DevTools/BuildBenchmarkNotebook.wls`).

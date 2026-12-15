@@ -1,6 +1,6 @@
 # Step-by-Step Tutorial
 
-Every example below was run against the live OEIS JSON API with `wolframscript` — the printed output is real, not illustrative. The runnable source lives at [test/OEISTutorial.wl](https://github.com/oeistools/OEIS-Mathematica/blob/main/test/OEISTutorial.wl) and doubles as an integration test:
+Every example below was run against the live OEIS JSON API with `wolframscript` — the printed output is real, not illustrative. The runnable source lives at [test/OEISTutorial.wl](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/test/OEISTutorial.wl) and doubles as an integration test:
 
 ```sh
 wolframscript -file test/OEISTutorial.wl

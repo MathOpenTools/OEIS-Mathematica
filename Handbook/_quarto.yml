@@ -7,7 +7,7 @@ book:
   subtitle: "A practical tutorial and reference for the OEIS.m Wolfram Language package"
   author: "Enrique Pérez Herrero"
   date: today
-  repo-url: https://github.com/oeistools/OEIS-Mathematica
+  repo-url: https://github.com/MathOpenTools/OEIS-Mathematica
   cover-image: ../Assets/OEIS-Handbook-cover-art.png
   chapters:
     - index.qmd
@@ -130,7 +130,7 @@ format:
             {Plotted live with this package --- \textcolor{OEISOrange}{OEISImport["A001615", "Data"]}\\
              A001615 $\cdot$ Dedekind psi function $\cdot$ phyllotaxis layout, radius $\propto\sqrt{n}$, color \& size $\propto a(n)$};
           \draw[white, opacity=0.25, line width=0.2] (18,38) -- (192,38);
-          \node[anchor=north west, text=OEISPeach, font=\sffamily\bfseries\fontsize{9}{9}\selectfont] at (18,34) {\href{https://github.com/oeistools/OEIS-Mathematica}{\textcolor{OEISPeach}{github.com/oeistools/OEIS-Mathematica}}};
+          \node[anchor=north west, text=OEISPeach, font=\sffamily\bfseries\fontsize{9}{9}\selectfont] at (18,34) {\href{https://github.com/MathOpenTools/OEIS-Mathematica}{\textcolor{OEISPeach}{github.com/MathOpenTools/OEIS-Mathematica}}};
           \node[anchor=north east, text=OEISLightLav, font=\sffamily\fontsize{8}{8}\selectfont] at (192,33) {Enrique P\'erez Herrero \ $\cdot$ \ Handbook generated 24 July 2026};
         \end{tikzpicture}
         \clearpage

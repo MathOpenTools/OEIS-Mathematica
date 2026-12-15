@@ -1,6 +1,6 @@
 # Function Reference {#sec-function-reference}
 
-Every public symbol OEIS.m exports, alphabetically. Each links to its generated reference notebook with runnable examples, under [Documentation/English/ReferencePages/Symbols](https://github.com/oeistools/OEIS-Mathematica/tree/master/Documentation/English/ReferencePages/Symbols).
+Every public symbol OEIS.m exports, alphabetically. Each links to its generated reference notebook with runnable examples, under [Documentation/English/ReferencePages/Symbols](https://github.com/MathOpenTools/OEIS-Mathematica/tree/master/Documentation/English/ReferencePages/Symbols).
 
 ```{=latex}
 \footnotesize

@@ -18,8 +18,8 @@ wolframscript -file DevTools/BuildDocumentation.wls
 
 ## Contributing
 
-Please read [CONTRIBUTING.md](https://github.com/oeistools/OEIS-Mathematica/blob/main/CONTRIBUTING.md) before opening a pull request, and review the [Code of Conduct](https://github.com/oeistools/OEIS-Mathematica/blob/main/CODE_OF_CONDUCT.md) before participating in the project.
+Please read [CONTRIBUTING.md](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/CONTRIBUTING.md) before opening a pull request, and review the [Code of Conduct](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/CODE_OF_CONDUCT.md) before participating in the project.
 
 ## License
 
-This project is distributed under the **GNU General Public License v3.0**. See [LICENSE](https://github.com/oeistools/OEIS-Mathematica/blob/main/LICENSE).
+This project is distributed under the **GNU General Public License v3.0**. See [LICENSE](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/LICENSE).

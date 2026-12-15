@@ -1,13 +1,13 @@
 # Citation
 
-If you use this package in a project or publication, please cite it using the metadata in [CITATION.cff](https://github.com/oeistools/OEIS-Mathematica/blob/main/CITATION.cff), which includes the archived Zenodo DOI.
+If you use this package in a project or publication, please cite it using the metadata in [CITATION.cff](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/CITATION.cff), which includes the archived Zenodo DOI.
 
 ```text
 Author: Enrique Pérez Herrero
 Title:  OEIS-Mathematica (OEIS.m)
 License: GPL-3.0
 DOI: 10.5281/zenodo.21539225
-Repository: https://github.com/oeistools/OEIS-Mathematica
+Repository: https://github.com/MathOpenTools/OEIS-Mathematica
 ```
 
 ::: {.callout-note}

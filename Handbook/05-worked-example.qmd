@@ -1,6 +1,6 @@
 # Worked Example — Fibonacci End to End
 
-A single self-contained script that validates an ID, loads it as a callable function, prints a summary, and exports both a help stub and a citation. Mirrors [test/OEISTutorial.wl](https://github.com/oeistools/OEIS-Mathematica/blob/main/test/OEISTutorial.wl).
+A single self-contained script that validates an ID, loads it as a callable function, prints a summary, and exports both a help stub and a citation. Mirrors [test/OEISTutorial.wl](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/test/OEISTutorial.wl).
 
 ```wl
 (* Load the package *)

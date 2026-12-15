@@ -4,9 +4,9 @@ title: OEIS.m Tutorial
 
 # OEIS.m Tutorial
 
-A step-by-step walkthrough of [`OEIS.m`](https://github.com/oeistools/OEIS-Mathematica/blob/main/OEIS.m), the Wolfram Language package for working with [OEIS](https://oeis.org/) data. Every example on this page was run against the live OEIS JSON API with `wolframscript` — the printed output is real, not illustrative.
+A step-by-step walkthrough of [`OEIS.m`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/OEIS.m), the Wolfram Language package for working with [OEIS](https://oeis.org/) data. Every example on this page was run against the live OEIS JSON API with `wolframscript` — the printed output is real, not illustrative.
 
-The runnable version of this tutorial lives at [`test/OEISTutorial.wl`](https://github.com/oeistools/OEIS-Mathematica/blob/main/test/OEISTutorial.wl) and doubles as an integration test: run it yourself with
+The runnable version of this tutorial lives at [`test/OEISTutorial.wl`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/test/OEISTutorial.wl) and doubles as an integration test: run it yourself with
 
 ```
 wolframscript -file test/OEISTutorial.wl
@@ -251,4 +251,4 @@ If `Import`/`URLFetch` fail with `curlLink_initialize was not loaded` or `OEIS::
 | `OEISCitation` | A `"BibTeX"`/`"Wiki"` citation string, without writing to a file |
 | `OEISSequence` | A lazy object wrapping one ID, with `Plot`/`Values`/`Formula`/... properties |
 
-See the [Function Index](functions.md) for full signatures and options, the [README](https://github.com/oeistools/OEIS-Mathematica#readme) for installation and project status, and [CONTRIBUTING.md](https://github.com/oeistools/OEIS-Mathematica/blob/main/CONTRIBUTING.md) to send improvements.
+See the [Function Index](functions.md) for full signatures and options, the [README](https://github.com/MathOpenTools/OEIS-Mathematica#readme) for installation and project status, and [CONTRIBUTING.md](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/CONTRIBUTING.md) to send improvements.
