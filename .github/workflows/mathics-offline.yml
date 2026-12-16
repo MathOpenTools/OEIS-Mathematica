@@ -42,11 +42,11 @@ jobs:
       - name: Install Mathics3
         run: pip install Mathics3 packaging
 
+      # REUSE 3.3: every file has its licence and copyright.
+      - name: Check REUSE compliance
+        run: pipx run reuse lint
+
       - name: Run offline tests
         run: |
           mathics -f Tests/OfflineTests.mathics.wls | tee mathics-output.txt
           grep -q "MATHICS_OFFLINE_TESTS: PASSED" mathics-output.txt
-
-      # REUSE 3.3: every file has its licence and copyright.
-      - name: Check REUSE compliance
-        run: pipx run reuse lint
