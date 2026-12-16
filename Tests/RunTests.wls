@@ -1,4 +1,8 @@
 #!/usr/bin/env wolframscript
+(* SPDX-License-Identifier: GPL-3.0-or-later *)
+(* Organization: MathOpenTools *)
+(* Copyright (C) 2026 Enrique Pérez Herrero *)
+
 (* Runs the OEIS.m test suite and exits with a nonzero status on failure,
    so it can be used both locally and as a CI step.
 

@@ -1,4 +1,7 @@
 (* ::Package:: *)
+(* SPDX-License-Identifier: GPL-3.0-or-later *)
+(* Organization: MathOpenTools *)
+(* Copyright (C) 2026 Enrique Pérez Herrero *)
 
 (* ::Section:: *)
 (*(*OEIS Package: Title and comments*)*)

@@ -1,4 +1,8 @@
 #!/usr/bin/env wolframscript
+(* SPDX-License-Identifier: GPL-3.0-or-later *)
+(* Organization: MathOpenTools *)
+(* Copyright (C) 2026 Enrique Pérez Herrero *)
+
 (* Runs Benchmarks/Benchmark.wls and packages the real, captured
    timings into Benchmarks/Benchmark.nb (table + bar chart). Requires
    network access; re-run whenever the timings should be refreshed:

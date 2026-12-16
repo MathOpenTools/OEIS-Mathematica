@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Organization: MathOpenTools
+# Copyright (C) 2026 Enrique Pérez Herrero
+# REUSE 3.3: licence of the files that cannot carry a header (notebooks,
+# documents, images, data).
+version = 1
+
+[[annotations]]
+path = [
+    "**.nb",
+    "**.md",
+    "**.qmd",
+    "**.png",
+    "**.json",
+    "CITATION.cff",
+    "COPYRIGHT",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2026 Enrique Pérez Herrero",
+    "2026 MathOpenTools",
+]
+SPDX-License-Identifier = "GPL-3.0-or-later"

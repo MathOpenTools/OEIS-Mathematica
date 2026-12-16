@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Organization: MathOpenTools
+# Copyright (C) 2026 Enrique Pérez Herrero
+
 name: Mathics offline tests
 
 # Runs the offline subset of the test suite -- ID validation and URL
@@ -42,3 +46,7 @@ jobs:
         run: |
           mathics -f Tests/OfflineTests.mathics.wls | tee mathics-output.txt
           grep -q "MATHICS_OFFLINE_TESTS: PASSED" mathics-output.txt
+
+      # REUSE 3.3: every file has its licence and copyright.
+      - name: Check REUSE compliance
+        run: pipx run reuse lint

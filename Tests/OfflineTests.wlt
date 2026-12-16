@@ -1,3 +1,7 @@
+(* SPDX-License-Identifier: GPL-3.0-or-later *)
+(* Organization: MathOpenTools *)
+(* Copyright (C) 2026 Enrique Pérez Herrero *)
+
 (* Tests that need no network access: ID validation and URL building.
    Run with Tests/RunTests.wls, or individually via TestReport. *)
 

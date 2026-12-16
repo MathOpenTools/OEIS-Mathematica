@@ -1,4 +1,7 @@
 (* ::Package:: *)
+(* SPDX-License-Identifier: GPL-3.0-or-later *)
+(* Organization: MathOpenTools *)
+(* Copyright (C) 2026 Enrique Pérez Herrero *)
 
 (* Backward-compatible loader.
    Since OEIS.m became a paclet (see PacletInfo.wl), the real source

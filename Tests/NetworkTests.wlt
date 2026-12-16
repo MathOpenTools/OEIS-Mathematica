@@ -1,3 +1,7 @@
+(* SPDX-License-Identifier: GPL-3.0-or-later *)
+(* Organization: MathOpenTools *)
+(* Copyright (C) 2026 Enrique Pérez Herrero *)
+
 (* Tests that call the live OEIS JSON API. Require network access;
    skip these (run only OfflineTests.wlt) on air-gapped machines. *)
 

@@ -1,3 +1,7 @@
+(* SPDX-License-Identifier: GPL-3.0-or-later *)
+(* Organization: MathOpenTools *)
+(* Copyright (C) 2026 Enrique Pérez Herrero *)
+
 (* Mathics3-compatible mirror of Tests/OfflineTests.wlt.
    Mathics3 (the free, pip-installable, no-license-needed implementation
    of the Wolfram Language: https://mathics.org) does not implement

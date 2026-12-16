@@ -1,4 +1,8 @@
 #!/usr/bin/env wolframscript
+(* SPDX-License-Identifier: GPL-3.0-or-later *)
+(* Organization: MathOpenTools *)
+(* Copyright (C) 2026 Enrique Pérez Herrero *)
+
 (* Generates the reference-page notebooks under Documentation/English.
    Examples are executed live against the real OEIS JSON API, so the
    captured Input/Output cells are genuine, not illustrative -- run

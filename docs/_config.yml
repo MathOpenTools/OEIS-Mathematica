@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Organization: MathOpenTools
+# Copyright (C) 2026 Enrique Pérez Herrero
+
 theme: jekyll-theme-cayman
 title: OEIS.m Tutorial
 description: Wolfram Language package for working with OEIS data

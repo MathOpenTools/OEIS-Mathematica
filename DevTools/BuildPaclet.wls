@@ -1,4 +1,8 @@
 #!/usr/bin/env wolframscript
+(* SPDX-License-Identifier: GPL-3.0-or-later *)
+(* Organization: MathOpenTools *)
+(* Copyright (C) 2026 Enrique Pérez Herrero *)
+
 (* Builds the installable .paclet archive from this repository.
 
    Usage:
