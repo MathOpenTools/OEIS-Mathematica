@@ -71,7 +71,7 @@ All notable changes to this project are documented here. The format follows
   organization, Enrique Pérez Herrero as copyright holder) in every file
   that takes comments, `REUSE.toml` for notebooks and documents and the
   licence text in `LICENSES/`; CI runs `reuse lint`.
-- The GitHub organization is now MathOpenTools (was oeistools): links, install
+- The GitHub organization is now MathOpenTools: links, install
   commands and the documentation site (`mathopentools.github.io`) use the new
   name. Old GitHub links redirect; old documentation links do not.
 - `Kernel/OEIS.wl` reformatted so no line exceeds 80 characters
