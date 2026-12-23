@@ -162,6 +162,67 @@ VerificationTest[
   TestID -> "OEISAuthorNames-none"
 ]
 
+VerificationTest[
+  OEIS`Private`OEISAuthorNames[
+    {"_Enoch Haga_ and _G. L. Honaker, Jr._, Apr 09 2000"}],
+  {"Enoch Haga", "G. L. Honaker, Jr."},
+  TestID -> "OEISAuthorNames-suffix"
+]
+
+VerificationTest[
+  OEIS`Private`OEISAuthorNames[
+    {"_N. J. A. Sloane_, Apr 14 2010, based on a " <>
+      "communication from _Don Knuth_"}],
+  {"N. J. A. Sloane"},
+  TestID -> "OEISAuthorNames-credit"
+]
+
+VerificationTest[
+  OEIS`Private`OEISAuthorNames[
+    {"_N. J. A. Sloane_ and _Mira Bernstein_, following a " <>
+      "suggestion from _Marc LeBrun_"}],
+  {"N. J. A. Sloane", "Mira Bernstein"},
+  TestID -> "OEISAuthorNames-following"
+]
+
+VerificationTest[
+  OEIS`Private`OEISAuthorNames[
+    {"_Emeric Deutsch_, Feb 16 2011 (based on communication " <>
+      "from _Vladeta Jovovic_)"}],
+  {"Emeric Deutsch"},
+  TestID -> "OEISAuthorNames-bracket"
+]
+
+VerificationTest[
+  OEIS`Private`OEISAuthorNames[
+    {"_Artur Jasinski_ with assistance from Bob Hanlon, Oct " <>
+      "14 2008"}],
+  {"Artur Jasinski"},
+  TestID -> "OEISAuthorNames-with"
+]
+
+VerificationTest[
+  OEIS`Private`OEISAuthorNames[
+    {"_N. J. A. Sloane_. Entry revised by _Eric W. " <>
+      "Weisstein_, Jun 12 2012"}],
+  {"N. J. A. Sloane"},
+  TestID -> "OEISAuthorNames-sentence"
+]
+
+VerificationTest[
+  OEIS`Private`OEISAuthorNames[
+    {"Originally submitted by _Clark Kimberling_, Aug 27 2008"}],
+  {"Clark Kimberling"},
+  TestID -> "OEISAuthorNames-prose-first"
+]
+
+VerificationTest[
+  OEIS`Private`OEISAuthorNames[
+    {"_Pierre CAMI_, Apr 28, 2012"}],
+  {"Pierre CAMI"},
+  TestID -> "OEISAuthorNames-comma-date"
+]
+
 (* The entry is preset, so nothing is downloaded *)
 VerificationTest[
   Block[{OEIS`Private`OEISRequest},

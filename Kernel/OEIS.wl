@@ -307,30 +307,59 @@ OEISParseDateTokens[raw_] := Module[{value = raw, dateObj},
 ];
 
 (* Names in the OEIS "author" field, for the citations. The field is free
-   text such as "_N. J. A. Sloane_ and _Mira Bernstein_, Apr 28 1994":
-   registered names go between underscores, joined by commas or "and",
-   and the dates of the entry may follow. *)
-OEISAuthorNames[raw_List] := Module[{pieces},
-  pieces = StringCases[
-    StringRiffle[raw, ", "], RegularExpression["_[^_]+_|[^_,]+"]
+   text: names, registered ones between underscores, joined by commas or
+   "and", then dates and often a credit ("_N. J. A. Sloane_, Apr 14 2010,
+   based on a communication from _Don Knuth_"). The names are read up to
+   the first text that is neither a name nor a date. If it starts with
+   such a text, all the registered names are returned. *)
+OEISAuthorNames[raw_List] := Module[{text, names},
+  text = StringRiffle[raw, ", "];
+  names = OEISLeadingNames[text];
+  If[names === {},
+    names = StringReplace[#, "_" -> ""] & /@
+      StringCases[text, RegularExpression["_[^_]+_"]]
   ];
-  pieces = Flatten[
-    If[StringMatchQ[#, "_" ~~ __ ~~ "_"],
-      StringReplace[#, "_" -> ""],
-      StringSplit[" " <> # <> " ", " and " | " & "]
-    ] & /@ pieces
-  ];
-  DeleteDuplicates[Select[StringTrim /@ pieces, OEISAuthorNameQ]]
+  DeleteDuplicates[names]
 ];
 
-(* A name has letters and is not a date ("Apr 28 1994", "Apr 1994"). *)
-OEISAuthorNameQ[text_String] :=
-  StringMatchQ[text, RegularExpression[".*[^\\W\\d_].*"]] &&
-  !StringMatchQ[text, RegularExpression[
-    "[A-Za-z]{3,9}\\.? ([0-9]{1,2} )?[0-9]{4}|" <>
-    "[0-9]{1,2} [A-Za-z]{3,9}\\.? [0-9]{4}|" <>
-    "[A-Za-z]{3,9}\\.? [0-9]{1,2}"
-  ]];
+OEISLeadingNames[text_String] := Module[{names = {}, name},
+  Catch[
+    Do[
+      If[StringMatchQ[token, "_" ~~ __ ~~ "_"],
+        AppendTo[names, StringTrim[StringReplace[token, "_" -> ""]]],
+        Do[
+          name = StringTrim[
+            StringReplace[part, RegularExpression["\\(.*"] -> ""]
+          ];
+          If[!StringMatchQ[name, RegularExpression["\\W*"]] &&
+              !OEISDateTextQ[name],
+            If[!OEISPlainNameQ[name], Throw[names]];
+            AppendTo[names, name]
+          ];
+          If[!StringFreeQ[part, "("], Throw[names]],
+          {part, StringSplit[" " <> token <> " ", " and " | " & "]}
+        ]
+      ],
+      {token, StringCases[text, RegularExpression["_[^_]+_|[^_,]+"]]}
+    ];
+    names
+  ]
+];
+
+(* Words in capitals, with particles ("de") *)
+OEISPlainNameQ[text_String] := AllTrue[StringSplit[text],
+  UpperCaseQ[StringTake[#, 1]] || MemberQ[
+    {"de", "la", "van", "von", "der", "den", "da", "di", "du"}, #
+  ] &
+];
+
+(* "1964", "Apr 28 1994", "Apr 1994" or, from "Apr 28, 1994", "Apr 28" *)
+OEISDateTextQ[text_String] := StringMatchQ[text, RegularExpression[
+  "([0-9]{4}|" <>
+  "[A-Za-z]{3,9}\\.? ([0-9]{1,2} )?[0-9]{4}|" <>
+  "[A-Za-z]{3,9}\\.? [0-9]{1,2}|" <>
+  "[0-9]{1,2} [A-Za-z]{3,9}\\.? [0-9]{4})\\.?"
+]];
 
 (* Build the normalized "Entry" Association directly from an already-
    fetched raw JSON entry -- no network access here, so it is safe to
@@ -759,10 +788,13 @@ OEISCitation[ID_?OEISValidateIDQ, format_String : "BibTeX"] := Module[
   entry = OEISImport[ID, "Entry"];
   If[entry === $Failed, Return[$Failed]];
   description = entry["Description"];
-  (* BibTeX separates the names with "and" *)
+  (* BibTeX separates the names with "and"; braces keep it from reading
+     "Honaker, Jr." as "Last, First" *)
   author = OEISAuthorNames[entry["Author"]] /.
     {} -> {"{OEIS Foundation Inc.}"};
-  author = StringRiffle[author, " and "];
+  author = StringRiffle[
+    If[StringFreeQ[#, ","], #, "{" <> # <> "}"] & /@ author, " and "
+  ];
   date = entry["Date"];
   If[Length[date] != 1, month = date[[1]]; year = date[[3]]];
   Which[

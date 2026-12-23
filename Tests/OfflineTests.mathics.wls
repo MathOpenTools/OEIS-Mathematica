@@ -53,6 +53,14 @@ Check1["OEISAuthorNames-dates", OEIS`Private`OEISAuthorNames[{"_Clark Kimberling
 Check1["OEISAuthorNames-plain", OEIS`Private`OEISAuthorNames[{"Simon Plouffe and _N. J. A. Sloane_"}], {"Simon Plouffe", "N. J. A. Sloane"}];
 Check1["OEISAuthorNames-list", OEIS`Private`OEISAuthorNames[{"_A. One_, Jan 01 2020", "_B. Andrews_"}], {"A. One", "B. Andrews"}];
 Check1["OEISAuthorNames-none", OEIS`Private`OEISAuthorNames[{}], {}];
+Check1["OEISAuthorNames-suffix", OEIS`Private`OEISAuthorNames[{"_Enoch Haga_ and _G. L. Honaker, Jr._, Apr 09 2000"}], {"Enoch Haga", "G. L. Honaker, Jr."}];
+Check1["OEISAuthorNames-credit", OEIS`Private`OEISAuthorNames[{"_N. J. A. Sloane_, Apr 14 2010, based on a communication from _Don Knuth_"}], {"N. J. A. Sloane"}];
+Check1["OEISAuthorNames-following", OEIS`Private`OEISAuthorNames[{"_N. J. A. Sloane_ and _Mira Bernstein_, following a suggestion from _Marc LeBrun_"}], {"N. J. A. Sloane", "Mira Bernstein"}];
+Check1["OEISAuthorNames-bracket", OEIS`Private`OEISAuthorNames[{"_Emeric Deutsch_, Feb 16 2011 (based on communication from _Vladeta Jovovic_)"}], {"Emeric Deutsch"}];
+Check1["OEISAuthorNames-with", OEIS`Private`OEISAuthorNames[{"_Artur Jasinski_ with assistance from Bob Hanlon, Oct 14 2008"}], {"Artur Jasinski"}];
+Check1["OEISAuthorNames-sentence", OEIS`Private`OEISAuthorNames[{"_N. J. A. Sloane_. Entry revised by _Eric W. Weisstein_, Jun 12 2012"}], {"N. J. A. Sloane"}];
+Check1["OEISAuthorNames-prose-first", OEIS`Private`OEISAuthorNames[{"Originally submitted by _Clark Kimberling_, Aug 27 2008"}], {"Clark Kimberling"}];
+Check1["OEISAuthorNames-comma-date", OEIS`Private`OEISAuthorNames[{"_Pierre CAMI_, Apr 28, 2012"}], {"Pierre CAMI"}];
 
 Print["Passed: ", passCount, "  Failed: ", failCount];
 

@@ -40,8 +40,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 - `OEISCitation` and the `.bib` and `.html` files of `OEISExport`: the
-  authors are plain names, without the underscores and dates of the OEIS
-  field, and BibTeX gets them joined with `and`. Several authors ran
+  authors are plain names, without the underscores, dates and credits
+  ("based on a communication from") of the OEIS field, and BibTeX gets them joined with `and`. Several authors ran
   together, and a sequence without any gives `OEIS Foundation Inc.`
 - `OEISValidateIDQ`: checks the ID with a regular expression (`A` and six
   digits) instead of evaluating its digits with `ToExpression`.
