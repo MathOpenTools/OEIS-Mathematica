@@ -47,6 +47,12 @@ Check1["OEISParseTerms-no-evaluation", Quiet[OEIS`Private`OEISParseTerms["1,2,Pr
 Check1["OEISParseOffset-start-digits", OEIS`Private`OEISParseOffset["0,4"], 0];
 Check1["OEISParseOffset-malformed", OEIS`Private`OEISParseOffset["x,4"], 1];
 Check1["OEISTotalNumberOfSequences-offline", MatchQ[OEISTotalNumberOfSequences[URL -> False], _Integer | Missing["NotAvailable"]], True];
+Check1["OEISAuthorNames-one", OEIS`Private`OEISAuthorNames[{"_N. J. A. Sloane_, 1964"}], {"N. J. A. Sloane"}];
+Check1["OEISAuthorNames-and", OEIS`Private`OEISAuthorNames[{"_N. J. A. Sloane_ and _Mira Bernstein_, Apr 28 1994"}], {"N. J. A. Sloane", "Mira Bernstein"}];
+Check1["OEISAuthorNames-dates", OEIS`Private`OEISAuthorNames[{"_Clark Kimberling_, May 27 2004, Feb 21 2007"}], {"Clark Kimberling"}];
+Check1["OEISAuthorNames-plain", OEIS`Private`OEISAuthorNames[{"Simon Plouffe and _N. J. A. Sloane_"}], {"Simon Plouffe", "N. J. A. Sloane"}];
+Check1["OEISAuthorNames-list", OEIS`Private`OEISAuthorNames[{"_A. One_, Jan 01 2020", "_B. Andrews_"}], {"A. One", "B. Andrews"}];
+Check1["OEISAuthorNames-none", OEIS`Private`OEISAuthorNames[{}], {}];
 
 Print["Passed: ", passCount, "  Failed: ", failCount];
 

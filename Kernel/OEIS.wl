@@ -306,6 +306,32 @@ OEISParseDateTokens[raw_] := Module[{value = raw, dateObj},
   }
 ];
 
+(* Names in the OEIS "author" field, for the citations. The field is free
+   text such as "_N. J. A. Sloane_ and _Mira Bernstein_, Apr 28 1994":
+   registered names go between underscores, joined by commas or "and",
+   and the dates of the entry may follow. *)
+OEISAuthorNames[raw_List] := Module[{pieces},
+  pieces = StringCases[
+    StringRiffle[raw, ", "], RegularExpression["_[^_]+_|[^_,]+"]
+  ];
+  pieces = Flatten[
+    If[StringMatchQ[#, "_" ~~ __ ~~ "_"],
+      StringReplace[#, "_" -> ""],
+      StringSplit[" " <> # <> " ", " and " | " & "]
+    ] & /@ pieces
+  ];
+  DeleteDuplicates[Select[StringTrim /@ pieces, OEISAuthorNameQ]]
+];
+
+(* A name has letters and is not a date ("Apr 28 1994", "Apr 1994"). *)
+OEISAuthorNameQ[text_String] :=
+  StringMatchQ[text, RegularExpression[".*[^\\W\\d_].*"]] &&
+  !StringMatchQ[text, RegularExpression[
+    "[A-Za-z]{3,9}\\.? ([0-9]{1,2} )?[0-9]{4}|" <>
+    "[0-9]{1,2} [A-Za-z]{3,9}\\.? [0-9]{4}|" <>
+    "[A-Za-z]{3,9}\\.? [0-9]{1,2}"
+  ]];
+
 (* Build the normalized "Entry" Association directly from an already-
    fetched raw JSON entry -- no network access here, so it is safe to
    call for every result of a multi-result OEISSearch as well as for
@@ -733,7 +759,10 @@ OEISCitation[ID_?OEISValidateIDQ, format_String : "BibTeX"] := Module[
   entry = OEISImport[ID, "Entry"];
   If[entry === $Failed, Return[$Failed]];
   description = entry["Description"];
-  author = entry["Author"];
+  (* BibTeX separates the names with "and" *)
+  author = OEISAuthorNames[entry["Author"]] /.
+    {} -> {"{OEIS Foundation Inc.}"};
+  author = StringRiffle[author, " and "];
   date = entry["Date"];
   If[Length[date] != 1, month = date[[1]]; year = date[[3]]];
   Which[
@@ -804,8 +833,10 @@ OEISExport[ID_?OEISValidateIDQ, filename_] := Module[
       myID = ({#, Part[myID, #]} & /@ Range[Length[myID]]);
       myhtmlcode = (Module[
         {separator, myauthor, mydescription, mycitation},
-        myauthor = Flatten[OEISImport[#[[2]], "Author"]];
-        If[Length[myauthor] == 1, separator = ", ", separator = ""];
+        myauthor = StringRiffle[
+          OEISAuthorNames[OEISImport[#[[2]], "Entry"]["Author"]], ", "
+        ];
+        separator = If[myauthor === "", "", ", "];
         mydescription = OEISImport[#[[2]], "Description"];
         mycitation =
           "<a name=\"oeis" <> ToString[#[[2]]] <> "\">[" <>

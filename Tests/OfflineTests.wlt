@@ -119,3 +119,61 @@ VerificationTest[
   True,
   TestID -> "OEISTotalNumberOfSequences-offline"
 ]
+
+VerificationTest[
+  OEIS`Private`OEISAuthorNames[
+    {"_N. J. A. Sloane_, 1964"}],
+  {"N. J. A. Sloane"},
+  TestID -> "OEISAuthorNames-one"
+]
+
+VerificationTest[
+  OEIS`Private`OEISAuthorNames[
+    {"_N. J. A. Sloane_ and _Mira Bernstein_, Apr 28 1994"}],
+  {"N. J. A. Sloane", "Mira Bernstein"},
+  TestID -> "OEISAuthorNames-and"
+]
+
+VerificationTest[
+  OEIS`Private`OEISAuthorNames[
+    {"_Clark Kimberling_, May 27 2004, Feb 21 2007"}],
+  {"Clark Kimberling"},
+  TestID -> "OEISAuthorNames-dates"
+]
+
+VerificationTest[
+  OEIS`Private`OEISAuthorNames[
+    {"Simon Plouffe and _N. J. A. Sloane_"}],
+  {"Simon Plouffe", "N. J. A. Sloane"},
+  TestID -> "OEISAuthorNames-plain"
+]
+
+VerificationTest[
+  OEIS`Private`OEISAuthorNames[
+    {"_A. One_, Jan 01 2020", "_B. Andrews_"}],
+  {"A. One", "B. Andrews"},
+  TestID -> "OEISAuthorNames-list"
+]
+
+VerificationTest[
+  OEIS`Private`OEISAuthorNames[
+    {}],
+  {},
+  TestID -> "OEISAuthorNames-none"
+]
+
+(* The entry is preset, so nothing is downloaded *)
+VerificationTest[
+  Block[{OEIS`Private`OEISRequest},
+    OEIS`Private`OEISRequest["A007318"] = <|
+      "number" -> 7318, "name" -> "Pascal's triangle", "data" -> "1,1,1",
+      "offset" -> "0,5", "created" -> "1994-04-28T03:00:00-04:00",
+      "author" -> "_N. J. A. Sloane_ and _Mira Bernstein_, Apr 28 1994"
+    |>;
+    StringCases[OEISCitation["A007318"],
+      ("AUTHOR=" | "MONTH=" | "YEAR=") ~~ Shortest[__] ~~ "}"]
+  ],
+  {"AUTHOR={N. J. A. Sloane and Mira Bernstein}", "MONTH={Apr}",
+    "YEAR={1994}"},
+  TestID -> "OEISCitation-two-authors"
+]

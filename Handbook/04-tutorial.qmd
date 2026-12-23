@@ -121,7 +121,7 @@ OEISExport["A000045", "A000045.bib"]
 ```
 ```bibtex
 @MISC{oeisA000045,
-AUTHOR={_N. J. A. Sloane_, 1964},
+AUTHOR={N. J. A. Sloane},
 TITLE={The {O}n-{L}ine {E}ncyclopedia of {I}nteger {S}equences},
 HOWPUBLISHED={\href{https://oeis.org/A000045}{A000045}},
 MONTH={Apr},
