@@ -90,11 +90,11 @@ OEISSequence::usage =
   "\"Formula\", \"Keywords\", \"References\", \"Related\", " <>
   "\"Citation\", \"URL\" or \"Entry\".";
 OEISCode::usage =
-  "OEISCode[ID] retrieves the Mathematica program OEIS lists for " <>
-  "ID and defines it in the current session under the name ID, so " <>
-  "it can be reused directly. This evaluates third-party, " <>
-  "community-submitted code from OEIS -- see the usage notes " <>
-  "before relying on it.";
+  "OEISCode[ID] returns the Mathematica program OEIS lists for ID, " <>
+  "as a string, without running it.\n" <>
+  "OEISCode[ID, Define -> True] runs it and defines it in the " <>
+  "current session under the name ID, so it can be reused directly. " <>
+  "It is third-party, community-submitted code: read it first.";
 
 bFile::usage = "bFile";
 URL::usage = "URL";
@@ -692,13 +692,14 @@ OEISFunction[ID_?OEISValidateIDQ, OptionsPattern[OEISFunction]] := Module[
   ]
 ];
 
-Options[OEISCode] = {Define -> True, Output -> True};
+Options[OEISCode] = {Define -> False, Output -> True};
 
 (* Retrieves OEIS's own "Mathematica" program listing for ID -- a field
-   separate from the multi-language "program" field -- and defines it
-   in the current session under the symbol ID, the same way copying
-   that code from the sequence's OEIS page and pasting it into a
-   notebook would, just automated. When OEIS lists several alternative
+   separate from the multi-language "program" field -- and returns it
+   as a string. With Define -> True it also defines it in the current
+   session under the symbol ID, the same way copying that code from
+   the sequence's OEIS page and pasting it into a notebook would, just
+   automated. When OEIS lists several alternative
    programs for the same sequence, only the first one is used; it is
    extracted structurally (via HoldComplete/HoldForm, never evaluated
    during extraction) so later alternatives are never run just to get
@@ -713,13 +714,11 @@ Options[OEISCode] = {Define -> True, Output -> True};
    which case ID is instead bound directly (ID := ...) to whatever the
    program evaluates to.
 
-   Unlike every other function here, this runs third-party,
-   community-submitted code, not data from the official JSON API: the
-   code is printed before it runs (unless Output -> False) so it can
-   be reviewed, and Define -> False fetches and returns the renamed
-   source as a string without evaluating it at all. Treat code
-   retrieved this way with the same judgment as any other code copied
-   from the web. *)
+   Unlike every other function here, Define -> True runs third-party,
+   community-submitted code, not data from the official JSON API, so
+   it has to be asked for; the code is printed before it runs (unless
+   Output -> False). Treat code retrieved this way with the same
+   judgment as any other code copied from the web. *)
 OEISCode[ID_?OEISValidateIDQ, OptionsPattern[OEISCode]] := Module[
   {
     entry, mathLines, defineQ, outputQ, rawText, held, firstText,
@@ -764,9 +763,9 @@ OEISCode[ID_?OEISValidateIDQ, OptionsPattern[OEISCode]] := Module[
 
   renamed = StringReplace[firstText, RegularExpression["\\ba\\b"] -> ID];
 
-  If[outputQ, Print["OEIS Mathematica program for ", ID, ":\n", renamed]];
-
   If[!defineQ, Return[renamed]];
+
+  If[outputQ, Print["OEIS Mathematica program for ", ID, ":\n", renamed]];
 
   idSym = Symbol[ID];
   result = If[StringStartsQ[renamed, ID <> "["],

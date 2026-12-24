@@ -10,10 +10,10 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[       158,          7]
-NotebookDataLength[      2603,         78]
-NotebookOptionsPosition[      1521,         55]
-NotebookOutlinePosition[      1859,         70]
-CellTagsIndexPosition[      1816,         67]
+NotebookDataLength[      2864,         84]
+NotebookOptionsPosition[      1599,         59]
+NotebookOutlinePosition[      1937,         74]
+CellTagsIndexPosition[      1894,         71]
 WindowTitle->OEISCode
 WindowFrame->Normal*)
 
@@ -22,18 +22,18 @@ Notebook[{
 Cell["OEISCode", "ObjectName"],
 
 Cell["\<\
-OEISCode[id] retrieves the Mathematica program OEIS lists for id and defines \
-it in the current session under the name id, so it can be reused directly. \
-This runs third-party, community-submitted code from OEIS, not data from the \
-official JSON API -- the code is printed before it runs (unless Output -> \
-False) so it can be reviewed, and Define -> False fetches and returns the \
-renamed source as a string without evaluating it.\
+OEISCode[id] returns the Mathematica program OEIS lists for id, as a string, \
+without running it. OEISCode[id, Define -> True] runs it and defines it in \
+the current session under the name id, so it can be reused directly. It is \
+third-party, community-submitted code from OEIS, not data from the official \
+JSON API: read it first. It is printed before it runs (unless Output -> \
+False).\
 \>", "Usage"],
 
 Cell["Options", "Subsubsection"],
 
 Cell["\<\
-Define -> True
+Define -> False
 Output -> True\
 \>", "Text"],
 
@@ -41,7 +41,11 @@ Cell[CellGroupData[{
 
 Cell["Basic Examples", "ExampleSection"],
 
-Cell["OEISCode[\"A000108\", Output -> False]", "Input"],
+Cell["OEISCode[\"A000108\"]", "Input"],
+
+Cell["\"Table[(2*n)!/(n!*(n + 1)!), {n, 0, 20}]\"", "Output"],
+
+Cell["OEISCode[\"A000108\", Define -> True, Output -> False]", "Input"],
 
 Cell["\<\
 {1, 1, 2, 5, 14, 42, 132, 429, 1430, 4862, 16796, 58786} (* ... 21 terms \
@@ -69,17 +73,19 @@ CellTagsIndex->{}
 *)
 (*NotebookFileOutline
 Notebook[{
-Cell[580, 21, 30, 0, 70, "ObjectName",ExpressionUUID->"aa4ce4da-5741-4ae5-a02c-57e8b42c4d0a"],
-Cell[613, 23, 461, 7, 70, "Usage",ExpressionUUID->"fa030208-1b1b-4118-8994-ee1cd56d1ba6"],
-Cell[1077, 32, 32, 0, 70, "Subsubsection",ExpressionUUID->"3ba13450-992e-4c19-8ed4-9ce9306f24d2"],
-Cell[1112, 34, 53, 3, 70, "Text",ExpressionUUID->"1abc4b70-43bc-467a-b72d-694701c11fb4"],
+Cell[580, 21, 30, 0, 70, "ObjectName",ExpressionUUID->"2513feab-829c-4d5d-8592-2cf533b140bb"],
+Cell[613, 23, 417, 7, 70, "Usage",ExpressionUUID->"b7fc6515-7d27-4cdf-92a3-e6820b170626"],
+Cell[1033, 32, 32, 0, 70, "Subsubsection",ExpressionUUID->"1928e2e4-92e6-42ec-b80a-e18700b2428b"],
+Cell[1068, 34, 54, 3, 70, "Text",ExpressionUUID->"a0396c40-4f03-48d8-8daa-91da2629cbac"],
 Cell[CellGroupData[{
-Cell[1190, 41, 40, 0, 70, "ExampleSection",ExpressionUUID->"4497d61b-7c99-42a8-a8d8-1cfcfe9bad52"],
-Cell[1233, 43, 55, 0, 70, "Input",ExpressionUUID->"01eddf67-a0ed-4988-adaa-75084e437bc2"],
-Cell[1291, 45, 109, 3, 70, "Output",ExpressionUUID->"95173377-07d5-4b39-b769-41d2aec47051"]
+Cell[1147, 41, 40, 0, 70, "ExampleSection",ExpressionUUID->"fe9f6373-2c5e-408b-a55a-6f9a6309cd4a"],
+Cell[1190, 43, 38, 0, 70, "Input",ExpressionUUID->"98a3ce39-abee-4426-9ca8-2631b02d64cb"],
+Cell[1231, 45, 61, 0, 70, "Output",ExpressionUUID->"abec2abe-8889-4128-8a0d-d290d3dee46e"],
+Cell[1295, 47, 71, 0, 70, "Input",ExpressionUUID->"0ab5b493-7e60-4292-b038-5977d45cd23c"],
+Cell[1369, 49, 109, 3, 70, "Output",ExpressionUUID->"c5ee7ad8-57db-46b3-ac21-c689b086eaf3"]
 }, Open  ]],
-Cell[1415, 51, 34, 0, 70, "SeeAlsoSection",ExpressionUUID->"12218b19-5f73-4cef-bf71-104da9c7bb33"],
-Cell[1452, 53, 65, 0, 70, "SeeAlso",ExpressionUUID->"58038c37-2369-4d0b-a257-f2527bc1c29b"]
+Cell[1493, 55, 34, 0, 70, "SeeAlsoSection",ExpressionUUID->"7df1077c-5dcd-447a-95df-8b6d8058843a"],
+Cell[1530, 57, 65, 0, 70, "SeeAlso",ExpressionUUID->"6e111b0a-cf20-4a2b-98c4-07d534cf917d"]
 }
 ]
 *)

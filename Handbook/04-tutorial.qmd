@@ -84,22 +84,25 @@ A000045[10]
 
 ## Reuse OEIS's own Mathematica code
 
-`OEISCode[id]` retrieves the Mathematica program OEIS lists for `id` --- separate from the multi-language "program" field on the sequence's OEIS page --- and defines it in the current session under the name `id`, the same as copying that code and pasting it into a notebook yourself, just automated. Unlike every other function in this package, it runs third-party, community-submitted code, not data from the official JSON API, so it prints the code before running it by default:
+`OEISCode[id]` returns the Mathematica program OEIS lists for `id` --- separate from the multi-language "program" field on the sequence's OEIS page --- as a string, without running it:
 
 ```wl
 OEISCode["A000108"]
 ```
+
 ```text
-OEIS Mathematica program for A000108:
 Table[(2*n)!/(n!*(n + 1)!), {n, 0, 20}]
 ```
 
+It is third-party, community-submitted code, not data from the official JSON API, so read it before running it. `Define -> True` runs it and defines it in the current session under the name `id`, the same as copying that code and pasting it into a notebook yourself, just automated. The code is printed before it runs; `Output -> False` skips that:
+
 ```wl
+OEISCode["A000108", Define -> True, Output -> False];
 A000108
-(* {1, 1, 2, 5, 14, 42, 132, 429, 1430, 4862, 16796, ...} the Catalan numbers *)
+(* {1, 1, 2, 5, 14, 42, ...} the Catalan numbers *)
 ```
 
-When OEIS lists several alternative programs for the same sequence, only the first is used, extracted structurally so the others are never evaluated. OEIS's own convention names the sequence function `a` (as in `a(n)`); that token is renamed to `id` throughout, so a genuine `a[n_] := ...` definition on OEIS becomes a real, callable `id[n]` here. Pass `Define -> False` to fetch and return the renamed source as a string without evaluating it at all, or `Output -> False` to skip printing it.
+When OEIS lists several alternative programs for the same sequence, only the first is used, extracted structurally so the others are never evaluated. OEIS's own convention names the sequence function `a` (as in `a(n)`); that token is renamed to `id` throughout, so a genuine `a[n_] := ...` definition on OEIS becomes a real, callable `id[n]` here.
 
 ## Export data and citations
 

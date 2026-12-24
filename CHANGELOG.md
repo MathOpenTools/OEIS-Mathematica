@@ -21,7 +21,8 @@ All notable changes to this project are documented here. The format follows
   URLs and `RunProcess`, the `curl` fallback, isn't implemented).
 - `OEISCode[id]`: retrieves the Mathematica program OEIS lists for `id`
   (its own dedicated `"mathematica"` field, separate from the
-  multi-language `"program"` field) and defines it in the current
+  multi-language `"program"` field) and returns it as a string, without
+  running it. `Define -> True` runs it and defines it in the current
   session under the name `id`, the same as copying that code from the
   sequence's OEIS page and pasting it into a notebook, just automated.
   When OEIS lists several alternative programs for the same sequence,
@@ -33,12 +34,10 @@ All notable changes to this project are documented here. The format follows
   so a genuine `a[n_] := ...` definition stays callable under the
   right name -- bare-expression programs (`Table[...]`,
   `Fibonacci[Range[...]]`, etc., with no `a` at all) instead bind `id`
-  directly to whatever the program evaluates to. Unlike every other
-  function in this package, this runs third-party, community-
-  submitted code, not data from the official JSON API: the code is
-  printed before it runs (`Output -> False` to suppress), and
-  `Define -> False` fetches and returns the renamed source as a
-  string without evaluating it at all.
+  directly to whatever the program evaluates to. It is third-party,
+  community-submitted code, not data from the official JSON API, so
+  running it has to be asked for; it is printed before it runs
+  (`Output -> False` to suppress).
 
 ### Fixed
 - `OEISCitation` and the `.bib` and `.html` files of `OEISExport`: the

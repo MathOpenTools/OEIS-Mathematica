@@ -10,7 +10,7 @@ Every public symbol OEIS.m exports, alphabetically. Each links to its generated 
 |---|---|---|
 | `OEISbFile` | `OEISbFile[id, VMax, filename]` | Writes a b-file for `id(n)` up to VMax. Uses a locally predefined `id[n_] := ...` when present; otherwise falls back to published OEIS data. |
 | `OEISCitation` | `OEISCitation[id, format]` | A citation string for id in `"BibTeX"` or `"Wiki"` format, without writing to a file. |
-| `OEISCode` | `OEISCode[id, opts]` | Retrieves OEIS's own Mathematica program for id and defines it under the name id. Runs third-party code; prints it first by default. Options: `Define`, `Output`. |
+| `OEISCode` | `OEISCode[id, opts]` | Returns OEIS's own Mathematica program for id, without running it; `Define -> True` runs that third-party code and defines it under the name id. Options: `Define`, `Output`. |
 | `OEISData` | `OEISData[id]` | The full entry for id as an Association, e.g. for `Dataset[OEISData[id]]`. Thin wrapper around `OEISImport[id, "Entry"]`. |
 | `OEISExport` | `OEISExport[id, filename]` | Exports sequence data or citation info, format chosen from filename's extension: `.m`/`.gp`, `.txt`/`.csv`/`.tsv`/`.dat`, image formats, `.bib`, `.html`, `.wiki`. |
 | `OEISFunction` | `OEISFunction[id, opts]` | Materializes `id[n]` in the current session, preloaded from OEIS. Options: `AddHelp`, `bFile`, `Output`. |

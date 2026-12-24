@@ -238,3 +238,28 @@ VerificationTest[
     "YEAR={1994}"},
   TestID -> "OEISCitation-two-authors"
 ]
+
+(* The preset program sets $ran, so running it can be told apart from
+   only reading it *)
+VerificationTest[
+  Block[{OEIS`Private`OEISRequest, $ran = False, A000027},
+    OEIS`Private`OEISRequest["A000027"] = <|
+      "mathematica" -> {"a[n_] := n; $ran = True"}
+    |>;
+    {StringQ[OEISCode["A000027"]], $ran, ValueQ[A000027[5]]}
+  ],
+  {True, False, False},
+  TestID -> "OEISCode-does-not-run-by-default"
+]
+
+VerificationTest[
+  Block[{OEIS`Private`OEISRequest, $ran = False, A000027},
+    OEIS`Private`OEISRequest["A000027"] = <|
+      "mathematica" -> {"a[n_] := n; $ran = True"}
+    |>;
+    OEISCode["A000027", Define -> True, Output -> False];
+    {$ran, A000027[5]}
+  ],
+  {True, 5},
+  TestID -> "OEISCode-runs-when-asked"
+]

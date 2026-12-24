@@ -252,7 +252,7 @@ VerificationTest[
 VerificationTest[
   Module[{result},
     Quiet[ClearAll[A000108]];
-    result = OEISCode["A000108", Output -> False];
+    result = OEISCode["A000108", Define -> True, Output -> False];
     Take[result, 6]
   ],
   {1, 1, 2, 5, 14, 42},
@@ -267,7 +267,7 @@ VerificationTest[
 VerificationTest[
   Module[{result},
     Quiet[ClearAll[a]];
-    result = OEISCode["A001615", Output -> False];
+    result = OEISCode["A001615", Define -> True, Output -> False];
     {Take[result, 5], DownValues[a]}
   ],
   {{1, 3, 4, 6, 6}, {}},
@@ -281,23 +281,23 @@ VerificationTest[
 VerificationTest[
   Module[{},
     Quiet[ClearAll[A000032]];
-    OEISCode["A000032", Output -> False];
+    OEISCode["A000032", Define -> True, Output -> False];
     A000032[0]
   ],
   2,
   TestID -> "OEISCode-renames-a-to-id-base-case"
 ]
 
-(* Define -> False must fetch and rename the code without evaluating
-   it at all -- no OEISCode-defined symbol should appear afterward. *)
+(* By default the code is fetched and renamed without evaluating it
+   at all -- no OEISCode-defined symbol should appear afterward. *)
 VerificationTest[
   Module[{code},
     Quiet[ClearAll[A000142]];
-    code = OEISCode["A000142", Define -> False, Output -> False];
+    code = OEISCode["A000142"];
     {StringQ[code], StringContainsQ[code, "Table"], ValueQ[A000142]}
   ],
   {True, True, False},
-  TestID -> "OEISCode-define-false-does-not-evaluate"
+  TestID -> "OEISCode-does-not-evaluate-by-default"
 ]
 
 (* A374000 is a real entry with no "mathematica" field listed on OEIS
