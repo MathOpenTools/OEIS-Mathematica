@@ -395,7 +395,9 @@ tutorialInputs = {
   "OEISCode[\"A000108\"]",
   "OEISUseStore[FileNameJoin[{$TemporaryDirectory, \"oeis-tutorial\"}]]; OEISImport[\"A000045\", \"Description\"]; #[\"ID\"] & /@ OEISStoreInfo[]",
   "OEISClearStore[]",
-  "OEISUseStore[None]"
+  "OEISUseStore[None]",
+  "OEISCompare[{1, -1, 2, -3, 5, -8, 13}][[1 ;; 2, {\"ID\", \"Match\", \"Index\"}]]",
+  "OEISVerify[\"A000045\", Fibonacci]"
 };
 tutorialPairs = RunExample /@ tutorialInputs;
 
@@ -430,6 +432,14 @@ tutorialNb = Notebook[
     Cell["Search OEIS", "Section"],
     Cell["OEISSearch[text] searches by free text; OEISSearch[{n1,n2,...}] searches by a sequence of numbers. Both hit the same JSON endpoint OEISImport uses for ID lookup, just with a different query, and return a list of Entry Associations.", "Text"],
     StepCells[tutorialPairs[[11 ;; 12]]],
+
+    Cell["Identify a sequence from its terms", "Section"],
+    Cell["OEISCompare checks every result of the search term by term: \"Match\" is \"Exact\" or, if only the signs differ, \"Signs\", and \"Index\" is the n at which the terms start.", "Text"],
+    StepCells[{tutorialPairs[[22]]}],
+
+    Cell["Check your own definition", "Section"],
+    Cell["OEISVerify[id, f] compares f[n] with the published terms. OEISVerify[id] checks the definition id[n_] := ... of the session.", "Text"],
+    StepCells[{tutorialPairs[[23]]}],
 
     Cell["Related sequences and citations", "Section"],
     Cell["OEISRelated parses the IDs OEIS cross-references from an entry's \"xref\" field. OEISCitation returns a citation string directly, without writing to a file -- OEISExport's \".bib\"/\".wiki\" output is built from it.", "Text"],

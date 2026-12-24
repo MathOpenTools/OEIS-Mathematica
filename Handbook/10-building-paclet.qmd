@@ -6,7 +6,7 @@
 wolframscript -file DevTools/BuildPaclet.wls
 ```
 
-Produces `build/OEIS-3.2.0.paclet` on Wolfram Language 11.2 or later. A `.paclet` file keeps everything inside one `OEIS-<version>/` folder, so always build it with this script, never with a generic zip tool; the script checks the layout before it finishes. Attach the built archive to a GitHub Release manually with `gh release upload` (or the GitHub web UI) after cutting the release.
+Produces `build/OEIS-3.3.0.paclet` on Wolfram Language 11.2 or later. A `.paclet` file keeps everything inside one `OEIS-<version>/` folder, so always build it with this script, never with a generic zip tool; the script checks the layout before it finishes. Attach the built archive to a GitHub Release manually with `gh release upload` (or the GitHub web UI) after cutting the release.
 
 ## Regenerating documentation
 

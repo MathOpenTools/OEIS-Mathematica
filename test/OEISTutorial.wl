@@ -72,4 +72,11 @@ Print["Files deleted: ", OEIS`OEISClearStore[]];
 OEIS`OEISUseStore[None];
 DeleteDirectory[storeDir];
 
+Print["\n15) Identify a sequence from its terms"];
+Print[OEIS`OEISCompare[{1, -1, 2, -3, 5, -8, 13}][[
+  1 ;; 2, {"ID", "Match", "Index"}]]];
+
+Print["\n16) Check a definition against the published terms"];
+Print[OEIS`OEISVerify["A000045", Fibonacci]];
+
 Print["\nTutorial completed."];

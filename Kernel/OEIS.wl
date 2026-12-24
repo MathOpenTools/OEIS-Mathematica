@@ -12,7 +12,7 @@
 (* :Summary:
     Lightweight access to OEIS sequence data through the official JSON API.
 *)
-(* :Package Version: 3.2.0 *)
+(* :Package Version: 3.3.0 *)
 (* :Mathematica Version: 11.0.0.0 *)
 (* :Links:
 The OEIS Foundation Inc:            https://oeisf.org/
@@ -35,6 +35,8 @@ OEIS:                               https://oeis.org/
     V. 3.2.0 24 Dec 2026. Added OEISCode, OEISUpdateStore and an optional
       store on disk (OEISUseStore, OEISStoreInfo, OEISClearStore). Data
       from OEIS is never evaluated. See CHANGELOG.md for details.
+    V. 3.3.0 24 Dec 2026. Added OEISCompare (which sequences contain some
+      terms) and OEISVerify (a function against the published terms).
 *)
 (* :Keywords:
     packages, sequence, OEIS

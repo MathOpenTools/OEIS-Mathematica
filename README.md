@@ -10,7 +10,7 @@
 
 Multipurpose package for using OEIS data from Wolfram Language.
 
-This repository contains OEIS.m version 3.2.0, a streamlined package that uses
+This repository contains OEIS.m version 3.3.0, a streamlined package that uses
 the official OEIS JSON API instead of scraping HTML pages. It is designed to
 work on Wolfram Language 11, 13 and 14, and keeps the public functions of the
 earlier package while being shorter, faster and more robust to future site
@@ -42,7 +42,7 @@ dates and export data in several formats such as BibTeX, HTML or plain text.
 **As a paclet** (recommended, WL 12.1+):
 
 ```wl
-PacletInstall["https://github.com/MathOpenTools/OEIS-Mathematica/releases/latest/download/OEIS-3.2.0.paclet"]
+PacletInstall["https://github.com/MathOpenTools/OEIS-Mathematica/releases/latest/download/OEIS-3.3.0.paclet"]
 Needs["OEIS`"]
 ```
 
@@ -52,7 +52,7 @@ and install it from disk:
 
 ```wl
 Needs["PacletManager`"]
-PacletInstall["/path/to/OEIS-3.2.0.paclet"]
+PacletInstall["/path/to/OEIS-3.3.0.paclet"]
 Needs["OEIS`"]
 ```
 
@@ -206,7 +206,7 @@ captured timings and a chart (regenerate with
 wolframscript -file DevTools/BuildPaclet.wls
 ```
 
-Produces `build/OEIS-3.2.0.paclet`, checks the layout of the archive, and works
+Produces `build/OEIS-3.3.0.paclet`, checks the layout of the archive, and works
 on Wolfram Language 11.2 or later. Attach the
 built archive to a GitHub Release manually with `gh release upload` (or the
 GitHub web UI) after cutting the release.

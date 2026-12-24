@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-24
+
 ### Added
 - `OEISCompare[{n1, n2, ...}]`: the sequences that contain these terms, one
   after the other, with the `n` at which they start and whether they are
@@ -18,6 +20,10 @@ All notable changes to this project are documented here. The format follows
   the shift. `OEISVerify[id]` checks the definition `id[n_] := ...` of the
   session, and refuses the values that `OEISFunction` loaded from OEIS.
   Options: `MaxTerms` (1000) and `TimeLimit` (30 seconds).
+
+### Fixed
+- The DOI in `CITATION.cff`, the README and the Handbook is the one for every
+  version; it was that of 3.1.0.
 
 ## [3.2.0] - 2026-12-24
 
