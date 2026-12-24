@@ -179,6 +179,6 @@ format:
             }};
           \node[anchor=north east, text=OEISLightLav,
             font=\sffamily\fontsize{8}{8}\selectfont] at (192,33) {Enrique
-            P\'erez Herrero \ $\cdot$ \ Handbook generated 24 July 2026};
+            P\'erez Herrero \ $\cdot$ \ Handbook generated \today};
         \end{tikzpicture}
         \clearpage

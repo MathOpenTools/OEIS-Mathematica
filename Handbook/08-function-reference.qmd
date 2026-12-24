@@ -31,6 +31,8 @@ Every public symbol OEIS.m exports, alphabetically. Each links to its generated 
 | `OEISValidateIDQ` | `OEISValidateIDQ[id]` | Checks that id (or every id in a list) has the canonical OEIS shape, "A" followed by 6 digits. |
 | `OEISVerify` | `OEISVerify[id, f]` / `OEISVerify[id]` | Compares `f[n]` with the published terms of `id`, from its b-file, and returns an Association: `"Verified"`, `"Checked"`, `"Range"`, `"FailureCount"`, `"Failures"` (the first 10, as `{n, f[n], a(n)}`), `"Stopped"` and, if `n` is off by one or two, `"Shift"`. Without `f`, checks the definition `id[n_] := ...` of the session. Options: `MaxTerms` (1000, or `All`), `TimeLimit` (30 seconds). |
 
+: {tbl-colwidths="[29,31,40]"}
+
 ```{=latex}
 \normalsize
 ```
@@ -46,7 +48,8 @@ Every public symbol OEIS.m exports, alphabetically. Each links to its generated 
 - **Retrieve data:** `OEISImport`, `OEISFunction`, `OEISData`, `OEISCode`,\
   `OEISUpdateStore`
 - **Keep a copy on disk:** `OEISUseStore`, `OEISStoreInfo`, `OEISClearStore`
-- **Search and discover:** `OEISSearch`, `OEISCompare`, `OEISRelated`, `OEISGraph`, `OEISRandom`
+- **Search and discover:** `OEISSearch`, `OEISCompare`, `OEISRelated`,\
+  `OEISGraph`, `OEISRandom`
 - **Check a definition:** `OEISVerify`
 - **Structured objects:** `OEISSequence`
 - **Write files:** `OEISExport`, `OEISbFile`
