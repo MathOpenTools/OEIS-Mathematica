@@ -18,7 +18,7 @@ OEISImport["A000045", "Description"]
 ## Main functions at a glance
 
 - `OEISValidateIDQ`, `OEISURL`, `OEISServerURL`, `OEISTotalNumberOfSequences` — look up and validate
-- `OEISImport`, `OEISFunction`, `OEISData`, `OEISCode` — retrieve data
+- `OEISImport`, `OEISFunction`, `OEISData`, `OEISCode`, `OEISUpdateStore` — retrieve data
 - `OEISSearch`, `OEISRelated`, `OEISGraph`, `OEISRandom` — search and discover
 - `OEISSequence` — a lazy object wrapping one ID
 - `OEISExport`, `OEISbFile`, `OEISCitation` — write files and citations

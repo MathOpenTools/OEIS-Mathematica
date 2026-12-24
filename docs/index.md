@@ -251,6 +251,7 @@ If `Import`/`URLFetch` fail with `curlLink_initialize was not loaded` or `OEIS::
 | `OEISGraph` | A `Graph` of a sequence and its cross-references |
 | `OEISRandom` | The Entry Association for a randomly chosen sequence |
 | `OEISData` | The full entry as an Association, e.g. for `Dataset` |
+| `OEISUpdateStore` | Download a sequence again instead of using the copy of the session |
 | `OEISCitation` | A `"BibTeX"`/`"Wiki"` citation string, without writing to a file |
 | `OEISSequence` | A lazy object wrapping one ID, with `Plot`/`Values`/`Formula`/... properties |
 

@@ -19,6 +19,8 @@ All notable changes to this project are documented here. The format follows
   `OEISServerURL`, nothing that touches the network) versus which fail
   cleanly (everything else: Mathics3's `Import` doesn't fetch live
   URLs and `RunProcess`, the `curl` fallback, isn't implemented).
+- `OEISUpdateStore[id]`: downloads a sequence again, without reloading the
+  package. If OEIS does not answer, the copy of the session stays.
 - `OEISCode[id]`: retrieves the Mathematica program OEIS lists for `id`
   (its own dedicated `"mathematica"` field, separate from the
   multi-language `"program"` field) and returns it as a string, without
@@ -40,6 +42,8 @@ All notable changes to this project are documented here. The format follows
   (`Output -> False` to suppress).
 
 ### Fixed
+- b-files are downloaded once per session, like the entries, not every
+  time they are asked for.
 - `OEISCitation` and the `.bib` and `.html` files of `OEISExport`: the
   authors are plain names, without the underscores, dates and credits
   ("based on a communication from") of the OEIS field, and BibTeX gets them joined with `and`. Several authors ran

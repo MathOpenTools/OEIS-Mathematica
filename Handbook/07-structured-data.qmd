@@ -1,6 +1,6 @@
 # Structured Data, Citations & the Sequence Object {#sec-structured-data}
 
-Everything in this chapter reads from the same cached entry `OEISRequest` already fetched — mixing these calls with plain `OEISImport` calls for the same ID still costs exactly one network round-trip.
+Everything in this chapter reads from the same cached entry `OEISRequest` already fetched — mixing these calls with plain `OEISImport` calls for the same ID still costs exactly one network round-trip. b-files are kept for the session too. `OEISUpdateStore[ID]` downloads both again, for a sequence that has changed on OEIS.
 
 ## The full entry as an Association
 

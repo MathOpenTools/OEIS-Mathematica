@@ -22,6 +22,7 @@ Every public symbol OEIS.m exports, alphabetically. Each links to its generated 
 | `OEISSequence` | `OEISSequence[id][property]` | A lazy object wrapping one ID; nothing is fetched until a property is accessed. See @sec-structured-data. |
 | `OEISServerURL` | `OEISServerURL` | The base URL used to build every OEIS request (`"https://oeis.org/"`). |
 | `OEISTotalNumberOfSequences` | `OEISTotalNumberOfSequences[]` | An estimate of how many sequences OEIS currently contains, by checking connectivity. Option: `URL`. |
+| `OEISUpdateStore` | `OEISUpdateStore[id]` | Downloads the entry of id again, and its b-file if it was in use, instead of the copy kept for the session. If OEIS does not answer, the copy stays. |
 | `OEISURL` | `OEISURL[id, opts]` | Builds a sequence URL, or its b-file URL with `bFile -> True`. Options: `URL`, `bFile`. |
 | `OEISValidateIDQ` | `OEISValidateIDQ[id]` | Checks that id (or every id in a list) has the canonical OEIS shape, "A" followed by 6 digits. |
 
@@ -37,7 +38,8 @@ Every public symbol OEIS.m exports, alphabetically. Each links to its generated 
 
 - **Look up / validate:** `OEISValidateIDQ`, `OEISURL`, `OEISServerURL`,\
   `OEISTotalNumberOfSequences`
-- **Retrieve data:** `OEISImport`, `OEISFunction`, `OEISData`, `OEISCode`
+- **Retrieve data:** `OEISImport`, `OEISFunction`, `OEISData`, `OEISCode`,\
+  `OEISUpdateStore`
 - **Search and discover:** `OEISSearch`, `OEISRelated`, `OEISGraph`, `OEISRandom`
 - **Structured objects:** `OEISSequence`
 - **Write files:** `OEISExport`, `OEISbFile`

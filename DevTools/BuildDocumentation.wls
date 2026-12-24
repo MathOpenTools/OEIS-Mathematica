@@ -238,6 +238,14 @@ MakeReferencePage[
   {"OEISValidateIDQ"}
 ];
 
+MakeReferencePage[
+  "OEISUpdateStore",
+  "OEISUpdateStore[id] downloads the entry of id again, and its b-file if it was in use, instead of the copy kept for the session. If OEIS does not answer, the copy stays.",
+  {},
+  {"OEISUpdateStore[\"A000045\"]"},
+  {"OEISImport", "OEISData"}
+];
+
 Print["Reference pages done."];
 
 (* ---------- guide page ---------- *)
@@ -262,6 +270,7 @@ guideNb = Notebook[
     GuideEntry["OEISImport", "retrieve data, description, author, date or offset for a sequence"],
     GuideEntry["OEISFunction", "materialize id[n] in your session, preloaded from OEIS"],
     GuideEntry["OEISCode", "retrieve OEIS's own Mathematica program for id and, with Define -> True, define it under that name"],
+    GuideEntry["OEISUpdateStore", "download a sequence again instead of using the copy of the session"],
 
     Cell["Export and generate files", "GuideFunctionsSubsection"],
     GuideEntry["OEISExport", "export sequence data or citations to .m, .txt, .bib, .html, .wiki, images"],

@@ -69,7 +69,8 @@ mathics -f OEIS.m   # or Get["/path/to/OEIS-Mathematica/OEIS.m"] interactively
 
 **Does not work:** everything that needs live OEIS data -- `OEISImport`,
 `OEISFunction`, `OEISExport`, `OEISbFile`, `OEISData`, `OEISSearch`,
-`OEISRelated`, `OEISGraph`, `OEISRandom`, `OEISCode`, `OEISSequence`,
+`OEISRelated`, `OEISGraph`, `OEISRandom`, `OEISCode`, `OEISUpdateStore`,
+`OEISSequence`,
 and `OEISCitation`/`Dataset`-style use built on top of any of these.
 Mathics3's `Import` doesn't fetch live URLs
 (`Import["https://...", "RawJSON"]` returns `$Failed`), and `RunProcess` -- the `curl` fallback
@@ -136,6 +137,7 @@ OEISImport["A000045", "Description"]
 - OEISURL
 - OEISFunction
 - OEISCode
+- OEISUpdateStore
 - OEISExport
 - OEISbFile
 - OEISData

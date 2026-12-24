@@ -26,6 +26,7 @@ which has runnable, real examples. For a guided walkthrough, see the
 | [`OEISSequence`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISSequence.nb) | `OEISSequence[id][property]` | A lazy object wrapping one ID. Properties: `"Values"`, `"Data"`, `"Plot"`, `"Description"`, `"Author"`, `"Date"`, `"Offset"`, `"Formula"`, `"Keywords"`, `"References"`, `"Related"`, `"Graph"`, `"Citation"`, `"URL"`, `"Entry"`. Nothing is fetched until a property is accessed. |
 | [`OEISServerURL`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISServerURL.nb) | `OEISServerURL` | The base URL used to build every OEIS request (`"https://oeis.org/"`). |
 | [`OEISTotalNumberOfSequences`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISTotalNumberOfSequences.nb) | `OEISTotalNumberOfSequences[]` | An estimate of how many sequences OEIS contains: the highest A-number in use, asked once per session. Option: `URL` (`False` never connects). |
+| [`OEISUpdateStore`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISUpdateStore.nb) | `OEISUpdateStore[id]` | Downloads the entry of `id` again, and its b-file if it was in use, instead of the copy kept for the session. If OEIS does not answer, the copy stays. |
 | [`OEISURL`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISURL.nb) | `OEISURL[id, opts]` | Builds a sequence URL, or its b-file URL with `bFile -> True`. Options: `URL`, `bFile`. |
 | [`OEISValidateIDQ`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISValidateIDQ.nb) | `OEISValidateIDQ[id]` | Checks that `id` (or every id in a list) has the canonical OEIS shape, `"A"` followed by 6 digits. |
 
@@ -37,7 +38,7 @@ which has runnable, real examples. For a guided walkthrough, see the
 ## By task
 
 - **Look up / validate:** `OEISValidateIDQ`, `OEISURL`, `OEISServerURL`, `OEISTotalNumberOfSequences`
-- **Retrieve data:** `OEISImport`, `OEISFunction`, `OEISData`, `OEISCode`
+- **Retrieve data:** `OEISImport`, `OEISFunction`, `OEISData`, `OEISCode`, `OEISUpdateStore`
 - **Search and discover:** `OEISSearch`, `OEISRelated`, `OEISGraph`, `OEISRandom`
 - **Structured objects:** `OEISSequence`
 - **Write files:** `OEISExport`, `OEISbFile`

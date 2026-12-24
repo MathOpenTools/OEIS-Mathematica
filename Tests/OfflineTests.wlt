@@ -263,3 +263,65 @@ VerificationTest[
   {True, 5},
   TestID -> "OEISCode-runs-when-asked"
 ]
+
+(* Downloads replaced by counters: how many times OEIS is asked *)
+VerificationTest[
+  Block[{
+      OEIS`Private`OEISDownloadbFile, OEIS`Private`OEISRequest,
+      OEIS`Private`OEISbFileMemory = <||>, $asked = 0
+    },
+    OEIS`Private`OEISRequest["A000027"] = <||>;
+    OEIS`Private`OEISDownloadbFile["A000027"] := ($asked++; {{1, 1}});
+    {OEISImport["A000027", "bFile"], OEISImport["A000027", "bFile"], $asked}
+  ],
+  {{{1, 1}}, {{1, 1}}, 1},
+  TestID -> "OEISImport-bFile-asked-once"
+]
+
+VerificationTest[
+  Block[{
+      OEIS`Private`OEISDownloadbFile, OEIS`Private`OEISRequest,
+      OEIS`Private`OEISbFileMemory = <||>, $asked = 0
+    },
+    OEIS`Private`OEISRequest["A000027"] = <||>;
+    OEIS`Private`OEISDownloadbFile["A000027"] := ($asked++;
+      If[$asked === 1, $Failed, {{1, 1}}]);
+    {OEISImport["A000027", "bFile"], OEISImport["A000027", "bFile"]}
+  ],
+  {$Failed, {{1, 1}}},
+  TestID -> "OEISImport-bFile-failure-not-kept"
+]
+
+VerificationTest[
+  Block[{
+      OEIS`Private`OEISDownloadbFile, OEIS`Private`OEISDownloadEntry,
+      OEIS`Private`OEISRequest,
+      OEIS`Private`OEISbFileMemory = <|"A000027" -> {{1, 0}}|>
+    },
+    OEIS`Private`OEISRequest["A000027"] = <|"name" -> "old"|>;
+    OEIS`Private`OEISDownloadEntry["A000027"] = <|"name" -> "new"|>;
+    OEIS`Private`OEISDownloadbFile["A000027"] = {{1, 1}};
+    {OEISUpdateStore[{"A000027"}], OEISImport["A000027", "Description"],
+      OEISImport["A000027", "bFile"]}
+  ],
+  {{"A000027"}, "new", {{1, 1}}},
+  TestID -> "OEISUpdateStore-replaces"
+]
+
+(* The entry arrives and the b-file does not: both stay as they were *)
+VerificationTest[
+  Block[{
+      OEIS`Private`OEISDownloadbFile, OEIS`Private`OEISDownloadEntry,
+      OEIS`Private`OEISRequest,
+      OEIS`Private`OEISbFileMemory = <|"A000027" -> {{1, 0}}|>
+    },
+    OEIS`Private`OEISRequest["A000027"] = <|"name" -> "old"|>;
+    OEIS`Private`OEISDownloadEntry["A000027"] = <|"name" -> "new"|>;
+    OEIS`Private`OEISDownloadbFile["A000027"] = $Failed;
+    {OEISUpdateStore["A000027"], OEISImport["A000027", "Description"],
+      OEISImport["A000027", "bFile"]}
+  ],
+  {$Failed, "old", {{1, 0}}},
+  {OEIS::conopen},
+  TestID -> "OEISUpdateStore-failure-keeps-the-copy"
+]

@@ -77,6 +77,10 @@ OEISRelated::usage =
 OEISCitation::usage =
   "OEISCitation[ID,format] returns a citation string for ID in the " <>
   "given format (\"BibTeX\" or \"Wiki\").";
+OEISUpdateStore::usage =
+  "OEISUpdateStore[ID] downloads the entry of ID again, and its " <>
+  "b-file if it was in use, instead of the copy kept for the " <>
+  "session. If OEIS does not answer, the copy stays.";
 OEISRandom::usage =
   "OEISRandom[] returns the Entry Association for a randomly " <>
   "chosen OEIS sequence.";
@@ -131,7 +135,7 @@ ClearAll[
   OEISGetResults, OEISFormatID, OEISEntryAssociation, OEISLookupValue,
   OEISParseTerms, OEISParseInteger, OEISReadbFile, OEISFetchViaCurl,
   OEISMakePairs, OEISParseOffset, OEISParseDateTokens,
-  OEISRequest
+  OEISRequest, OEISDownloadEntry, OEISDownloadbFile
 ];
 
 (* Build the official OEIS search URL for an arbitrary query string, e.g.
@@ -160,7 +164,7 @@ OEISReadJSON[ID_String] := OEISReadJSONQuery["id:" <> ID];
 (* Download a published b-file (lines "n a(n)", "#" comments) and parse
    it into {n, a(n)} pairs with the same checks as OEISParseTerms, so
    nothing in it is evaluated. Gives $Failed if it cannot be read. *)
-OEISReadbFile[ID_String] := Module[{url, text, lines, pairs},
+OEISDownloadbFile[ID_String] := Module[{url, text, lines, pairs},
   url = OEISURL[ID, bFile -> True];
   text = Quiet@Check[
     TimeConstrained[Import[url, "Text"], OEISTimeout, $Failed],
@@ -180,6 +184,17 @@ OEISReadbFile[ID_String] := Module[{url, text, lines, pairs},
     Return[$Failed]
   ];
   Map[OEISParseInteger, Take[#, 2] & /@ pairs, {2}]
+];
+
+(* The b-files already read, kept for the rest of the session like the
+   entries of OEISRequest; a failed download is not kept either. *)
+OEISbFileMemory = <||>;
+
+OEISReadbFile[ID_String] := Module[{pairs},
+  If[KeyExistsQ[OEISbFileMemory, ID], Return[OEISbFileMemory[ID]]];
+  pairs = OEISDownloadbFile[ID];
+  If[pairs =!= $Failed, OEISbFileMemory[ID] = pairs];
+  pairs
 ];
 
 (* Fetch any OEIS URL as text with the system curl, for when
@@ -401,8 +416,16 @@ OEISEntryAssociation[ID_String, entry_] := Module[
   |>
 ];
 
-(* Single point of contact with the network: fetches and validates one
-   complete OEIS entry for a given ID, memoized for the rest of the
+(* Fetches and validates one complete OEIS entry, always from OEIS. *)
+OEISDownloadEntry[ID_String] := Module[{json, result},
+  json = OEISReadJSON[ID];
+  If[json === $Failed, Return[$Failed]];
+  result = OEISGetResult[json];
+  If[MissingQ[result], $Failed, result]
+];
+
+(* Single point of contact with the network: the entry for a given ID,
+   memoized for the rest of the
    session so that OEISImport/OEISFunction/OEISExport/OEISbFile -- which
    each ask for several elements of the same ID in turn -- only hit the
    network once per ID, not once per element. Only successful lookups
@@ -410,13 +433,30 @@ OEISEntryAssociation[ID_String, entry_] := Module[
    is returned but deliberately left unmemoized, so a transient network
    or server problem doesn't permanently poison the cache for the rest
    of the session. *)
-OEISRequest[ID_String] := Module[{json, result},
-  json = OEISReadJSON[ID];
-  If[json === $Failed, Return[$Failed]];
-  result = OEISGetResult[json];
-  If[MissingQ[result], Return[$Failed]];
-  OEISRequest[ID] = result
+OEISRequest[ID_String] := Module[{entry = OEISDownloadEntry[ID]},
+  If[entry === $Failed, $Failed, OEISRequest[ID] = entry]
 ];
+
+(* Replaces what is kept for ID with what OEIS publishes now. Both
+   downloads come first: if one fails, nothing changes. *)
+OEISUpdateStore[ID_?OEISValidateIDQ] := Module[{entry, pairs},
+  entry = OEISDownloadEntry[ID];
+  If[entry === $Failed,
+    Message[OEIS::conopen, OEISJSONURL[ID]]; Return[$Failed]
+  ];
+  If[KeyExistsQ[OEISbFileMemory, ID],
+    pairs = OEISDownloadbFile[ID];
+    If[pairs === $Failed,
+      Message[OEIS::conopen, OEISURL[ID, bFile -> True]];
+      Return[$Failed]
+    ];
+    OEISbFileMemory[ID] = pairs
+  ];
+  OEISRequest[ID] = entry;
+  ID
+];
+
+SetAttributes[OEISUpdateStore, {Listable}];
 
 Options[OEISTotalNumberOfSequences] = {URL -> True};
 
