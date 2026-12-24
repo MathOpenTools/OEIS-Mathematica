@@ -119,7 +119,19 @@ A000108
 
 When OEIS lists several alternative programs for the same sequence, only the first is used, extracted structurally so the others are never evaluated. OEIS's own convention names the sequence function `a` (as in `a(n)`); that token is renamed to `id` throughout, so a genuine `a[n_] := ...` definition on OEIS becomes a real, callable `id[n]` here.
 
-## 9. Export data and citations
+## 9. Keep a copy on disk
+
+Entries and b-files are kept in memory for the session. To keep them on disk too, so that later sessions do not download them again:
+
+```wl
+OEISUseStore[]
+OEISImport["A000045"]     (* downloaded and stored *)
+Dataset[OEISStoreInfo[]]  (* what is stored *)
+```
+
+The store is off until you ask for it, and has to be asked for in each session (or in your `init.m`). It keeps the files as OEIS publishes them, by default in `ApplicationData/OEIS` inside `$UserBaseDirectory`; `OEISUseStore["directory"]` uses another place. A copy older than 30 days is downloaded again (`MaxAge -> 7` changes the days); if OEIS does not answer, the old copy is used, with a message. `OEISUpdateStore["A000045"]` downloads a sequence again at once, and `OEISClearStore[]` deletes what is stored. Searches are not stored.
+
+## 10. Export data and citations
 
 `OEISExport` picks the output format from the file extension.
 
@@ -150,7 +162,7 @@ NOTE={Fibonacci numbers: F(n) = F(n-1) + F(n-2) with F(0) = 0 and F(1) = 1.}
 
 **HTML citation (`.html`) and MediaWiki citation (`.wiki`)** work the same way, and every `OEISExport`/`OEISImport` function accepts a list of IDs to batch-process several sequences at once.
 
-## 10. Search OEIS
+## 11. Search OEIS
 
 `OEISSearch[text]` searches by free text; `OEISSearch[{n1,n2,...}]` searches by a sequence of numbers. Both hit the same JSON endpoint `OEISImport` uses for ID lookup, just with a different query, and return up to 10 results (OEIS's default page size) as a list of Entry Associations:
 
@@ -162,7 +174,7 @@ First[OEISSearch[{1, 1, 2, 3, 5, 8, 13}]]["ID"]
 (* "A000045" *)
 ```
 
-## 11. Related sequences and citations without a file
+## 12. Related sequences and citations without a file
 
 `OEISRelated` parses the IDs OEIS cross-references from an entry's `"xref"` field (its "Cf. A000032, ..." comments):
 
@@ -180,7 +192,7 @@ OEISCitation["A000045", "Wiki"]
 ```
 {% endraw %}
 
-## 12. Structured data
+## 13. Structured data
 
 `OEISData[id]` is a thin wrapper around `OEISImport[id, "Entry"]` -- the whole entry as one Association, e.g. for `Dataset[OEISData[id]]`:
 
@@ -189,7 +201,7 @@ Keys[OEISData["A000045"]]
 (* {"ID", "Description", "Author", "Date", "Offset", "Data", "Formula"} *)
 ```
 
-## 13. The OEISSequence object
+## 14. The OEISSequence object
 
 `OEISSequence[id]` is a lazy object wrapping one ID: nothing is fetched until a property is actually accessed.
 
@@ -208,7 +220,7 @@ seq["Keywords"]
 
 Other properties: `"Data"`, `"Plot"`, `"Description"`, `"Author"`, `"Date"`, `"Offset"`, `"Formula"`, `"References"` (literature references -- distinct from `"Related"`), `"Related"`, `"Graph"`, `"Citation"`, `"URL"`, `"Entry"`.
 
-## 14. Graph of related sequences
+## 15. Graph of related sequences
 
 `OEISGraph[id]` returns a `Graph` of `id` and the sequences `OEISRelated` finds for it, star-shaped around `id` -- built from the one fetch `OEISRelated` already makes, no extra network calls per related sequence:
 
@@ -218,7 +230,7 @@ g = OEISGraph["A000045"];
 (* {90, 89} *)
 ```
 
-## 15. A random sequence
+## 16. A random sequence
 
 OEIS has no dedicated random-sequence endpoint, so `OEISRandom[]` picks a random A-number and retries on a miss (a withdrawn/merged/not-yet-assigned number), returning the Entry Association for whatever it lands on:
 
@@ -251,7 +263,10 @@ If `Import`/`URLFetch` fail with `curlLink_initialize was not loaded` or `OEIS::
 | `OEISGraph` | A `Graph` of a sequence and its cross-references |
 | `OEISRandom` | The Entry Association for a randomly chosen sequence |
 | `OEISData` | The full entry as an Association, e.g. for `Dataset` |
-| `OEISUpdateStore` | Download a sequence again instead of using the copy of the session |
+| `OEISUpdateStore` | Download a sequence again instead of using the copy |
+| `OEISUseStore` | Keep a copy of the downloads on disk |
+| `OEISStoreInfo` | What the store has |
+| `OEISClearStore` | Delete what the store has |
 | `OEISCitation` | A `"BibTeX"`/`"Wiki"` citation string, without writing to a file |
 | `OEISSequence` | A lazy object wrapping one ID, with `Plot`/`Values`/`Formula`/... properties |
 

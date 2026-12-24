@@ -14,6 +14,7 @@ which has runnable, real examples. For a guided walkthrough, see the
 |---|---|---|
 | [`OEISbFile`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISbFile.nb) | `OEISbFile[id, VMax, filename]` | Writes a b-file for `id(n)`, `n` from the sequence offset up to `VMax`. Uses a locally predefined `id[n_] := ...` when present; otherwise falls back to data already published on OEIS. `filename` is optional; an omitted or bare filename is written next to the current notebook. |
 | [`OEISCitation`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISCitation.nb) | `OEISCitation[id, format]` | A citation string for `id` in `"BibTeX"` or `"Wiki"` format, without writing to a file. `OEISExport`'s `.bib`/`.wiki` output is built from this. |
+| [`OEISClearStore`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISClearStore.nb) | `OEISClearStore[]` / `OEISClearStore[id]` | Deletes the files of the store, or only those of `id` (or of a list of IDs), and returns how many. Other files of the directory are not touched. |
 | [`OEISCode`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISCode.nb) | `OEISCode[id]` | Returns the Mathematica program OEIS lists for `id`, as a string, without running it. `Define -> True` runs that third-party, community-submitted code (printing it first; `Output -> False` skips that) and defines it under the name `id`, so it can be reused directly. Options: `Define`, `Output`. |
 | [`OEISData`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISData.nb) | `OEISData[id]` | The full entry for `id` as an Association (`"ID"`, `"Description"`, `"Author"`, `"Date"`, `"Offset"`, `"Data"`, `"Formula"`) -- e.g. for `Dataset[OEISData[id]]`. Thin wrapper around `OEISImport[id, "Entry"]`. |
 | [`OEISExport`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISExport.nb) | `OEISExport[id, filename]` | Exports sequence data or citation info, format chosen from `filename`'s extension: `.m`/`.gp`, `.txt`/`.csv`/`.tsv`/`.dat`, image formats, `.bib`, `.html`, `.wiki`. |
@@ -25,20 +26,23 @@ which has runnable, real examples. For a guided walkthrough, see the
 | [`OEISSearch`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISSearch.nb) | `OEISSearch[text]` / `OEISSearch[{n1,n2,...}]` | Search OEIS by free text or by a sequence of numbers; up to 10 results as a list of Entry Associations. |
 | [`OEISSequence`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISSequence.nb) | `OEISSequence[id][property]` | A lazy object wrapping one ID. Properties: `"Values"`, `"Data"`, `"Plot"`, `"Description"`, `"Author"`, `"Date"`, `"Offset"`, `"Formula"`, `"Keywords"`, `"References"`, `"Related"`, `"Graph"`, `"Citation"`, `"URL"`, `"Entry"`. Nothing is fetched until a property is accessed. |
 | [`OEISServerURL`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISServerURL.nb) | `OEISServerURL` | The base URL used to build every OEIS request (`"https://oeis.org/"`). |
+| [`OEISStoreInfo`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISStoreInfo.nb) | `OEISStoreInfo[]` | Lists the files of the store as Associations (`"ID"`, `"File"`, `"Date"`, `"Bytes"`, `"Expired"`), e.g. for `Dataset[OEISStoreInfo[]]`. |
 | [`OEISTotalNumberOfSequences`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISTotalNumberOfSequences.nb) | `OEISTotalNumberOfSequences[]` | An estimate of how many sequences OEIS contains: the highest A-number in use, asked once per session. Option: `URL` (`False` never connects). |
-| [`OEISUpdateStore`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISUpdateStore.nb) | `OEISUpdateStore[id]` | Downloads the entry of `id` again, and its b-file if it was in use, instead of the copy kept for the session. If OEIS does not answer, the copy stays. |
+| [`OEISUpdateStore`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISUpdateStore.nb) | `OEISUpdateStore[id]` | Downloads the entry of `id` again, and its b-file if it was in use, instead of the copy kept for the session or in the store. If OEIS does not answer, the copy stays. |
 | [`OEISURL`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISURL.nb) | `OEISURL[id, opts]` | Builds a sequence URL, or its b-file URL with `bFile -> True`. Options: `URL`, `bFile`. |
+| [`OEISUseStore`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISUseStore.nb) | `OEISUseStore[dir]` | Keeps on disk the entries and b-files downloaded from now on, and reads them from there, also in later sessions. Without `dir`, in the user directory of Mathematica; `OEISUseStore[None]` stops using it. Option: `MaxAge`, the days after which a copy is downloaded again (30). |
 | [`OEISValidateIDQ`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISValidateIDQ.nb) | `OEISValidateIDQ[id]` | Checks that `id` (or every id in a list) has the canonical OEIS shape, `"A"` followed by 6 digits. |
 
 ## Option symbols
 
-`AddHelp`, `bFile`, `Define`, `Output`, `URL` are the option names used above;
+`AddHelp`, `bFile`, `Define`, `MaxAge`, `Output`, `URL` are the option names used above;
 `URLType` is declared but not currently used by any function.
 
 ## By task
 
 - **Look up / validate:** `OEISValidateIDQ`, `OEISURL`, `OEISServerURL`, `OEISTotalNumberOfSequences`
 - **Retrieve data:** `OEISImport`, `OEISFunction`, `OEISData`, `OEISCode`, `OEISUpdateStore`
+- **Keep a copy on disk:** `OEISUseStore`, `OEISStoreInfo`, `OEISClearStore`
 - **Search and discover:** `OEISSearch`, `OEISRelated`, `OEISGraph`, `OEISRandom`
 - **Structured objects:** `OEISSequence`
 - **Write files:** `OEISExport`, `OEISbFile`

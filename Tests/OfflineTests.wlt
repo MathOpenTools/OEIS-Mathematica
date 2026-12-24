@@ -295,10 +295,9 @@ VerificationTest[
 VerificationTest[
   Block[{
       OEIS`Private`OEISDownloadbFile, OEIS`Private`OEISDownloadEntry,
-      OEIS`Private`OEISRequest,
+      OEIS`Private`OEISEntryMemory = <|"A000027" -> <|"name" -> "old"|>|>,
       OEIS`Private`OEISbFileMemory = <|"A000027" -> {{1, 0}}|>
     },
-    OEIS`Private`OEISRequest["A000027"] = <|"name" -> "old"|>;
     OEIS`Private`OEISDownloadEntry["A000027"] = <|"name" -> "new"|>;
     OEIS`Private`OEISDownloadbFile["A000027"] = {{1, 1}};
     {OEISUpdateStore[{"A000027"}], OEISImport["A000027", "Description"],
@@ -312,10 +311,9 @@ VerificationTest[
 VerificationTest[
   Block[{
       OEIS`Private`OEISDownloadbFile, OEIS`Private`OEISDownloadEntry,
-      OEIS`Private`OEISRequest,
+      OEIS`Private`OEISEntryMemory = <|"A000027" -> <|"name" -> "old"|>|>,
       OEIS`Private`OEISbFileMemory = <|"A000027" -> {{1, 0}}|>
     },
-    OEIS`Private`OEISRequest["A000027"] = <|"name" -> "old"|>;
     OEIS`Private`OEISDownloadEntry["A000027"] = <|"name" -> "new"|>;
     OEIS`Private`OEISDownloadbFile["A000027"] = $Failed;
     {OEISUpdateStore["A000027"], OEISImport["A000027", "Description"],
@@ -324,4 +322,134 @@ VerificationTest[
   {$Failed, "old", {{1, 0}}},
   {OEIS::conopen},
   TestID -> "OEISUpdateStore-failure-keeps-the-copy"
+]
+
+(* The store, with a false OEIS: $oeis is what it publishes ($Failed: no
+   answer) and $asked, how many times it is asked. *)
+storeTest = Function[body,
+  Block[{
+      OEIS`Private`OEISFetchFile, OEIS`Private`OEISStoreDirectory = None,
+      OEIS`Private`OEISStoreMaxAge = 30,
+      OEIS`Private`OEISEntryMemory = <||>,
+      OEIS`Private`OEISbFileMemory = <||>,
+      $asked = 0, $oeis = "old", $bfile = "1 1\n", dir = CreateDirectory[]
+    },
+    OEIS`Private`OEISFetchFile[url_, file_] := ($asked++;
+      With[{text = If[StringContainsQ[url, "json"], $oeis, $bfile]},
+        If[text === $Failed, False,
+          Export[file,
+            If[StringContainsQ[url, "json"],
+              "[{\"number\": 27, \"name\": \"" <> text <> "\"}]", text
+            ], "Text"];
+          True
+        ]
+      ]);
+    With[{result = body[]},
+      DeleteDirectory[dir, DeleteContents -> True]; result]
+  ],
+  HoldFirst
+];
+name := OEISImport["A000027", "Description"];
+newSession := OEIS`Private`OEISForget[];
+age[file_, days_] := SetFileDate[
+  FileNameJoin[{dir, file}], DatePlus[Now, -days]];
+
+VerificationTest[
+  storeTest[Function[
+    OEISUseStore[dir];
+    {name, newSession; $oeis = "new"; name, $asked,
+      FileNameTake /@ FileNames["*", dir]}
+  ]],
+  {"old", "old", 1, {"A000027.json"}},
+  TestID -> "OEISUseStore-reads-the-copy"
+]
+
+VerificationTest[
+  storeTest[Function[
+    OEISUseStore[dir]; name; age["A000027.json", 31];
+    newSession; $oeis = "new"; {name, $asked, OEISStoreInfo[][[1, "Expired"]]}
+  ]],
+  {"new", 2, False},
+  TestID -> "OEISUseStore-expired-copy-is-replaced"
+]
+
+VerificationTest[
+  storeTest[Function[
+    OEISUseStore[dir]; name; age["A000027.json", 31];
+    newSession; $oeis = $Failed; {name, Length[FileNames["*", dir]]}
+  ]],
+  {"old", 1},
+  {OEIS::stale},
+  TestID -> "OEISUseStore-old-copy-without-connection"
+]
+
+(* A page that is not JSON never replaces a good copy *)
+VerificationTest[
+  storeTest[Function[
+    OEISUseStore[dir]; name; $oeis = "\"broken";
+    {OEISUpdateStore["A000027"], newSession; name,
+      Length[FileNames["*", dir]]}
+  ]],
+  {$Failed, "old", 1},
+  {OEIS::conopen},
+  TestID -> "OEISUpdateStore-broken-download-keeps-the-copy"
+]
+
+(* The b-file fails: the entry on disk stays as it was too *)
+VerificationTest[
+  storeTest[Function[
+    OEISUseStore[dir]; name; OEISImport["A000027", "bFile"];
+    $oeis = "new"; $bfile = $Failed;
+    {OEISUpdateStore["A000027"], newSession; name,
+      OEISImport["A000027", "bFile"], Length[FileNames["*", dir]]}
+  ]],
+  {$Failed, "old", {{1, 1}}, 2},
+  {OEIS::conopen},
+  TestID -> "OEISUpdateStore-store-keeps-both"
+]
+
+VerificationTest[
+  storeTest[Function[
+    OEISUseStore[dir, MaxAge -> 7]; name; age["A000027.json", 8];
+    OEISStoreInfo[][[All, {"ID", "File", "Expired"}]]
+  ]],
+  {<|"ID" -> "A000027", "File" -> "A000027.json", "Expired" -> True|>},
+  TestID -> "OEISStoreInfo-max-age"
+]
+
+(* Only the files of the store are deleted *)
+VerificationTest[
+  storeTest[Function[
+    Export[FileNameJoin[{dir, "mine.txt"}], "x", "Text"];
+    OEISUseStore[dir]; name; OEISImport["A000027", "bFile"];
+    {OEISClearStore["A000045"], OEISClearStore["A000027"],
+      FileNameTake /@ FileNames["*", dir], name; OEISClearStore[],
+      FileNameTake /@ FileNames["*", dir]}
+  ]],
+  {0, 2, {"mine.txt"}, 1, {"mine.txt"}},
+  TestID -> "OEISClearStore-only-its-files"
+]
+
+VerificationTest[
+  storeTest[Function[
+    OEISUseStore[dir]; {OEISUseStore[None], OEISStoreInfo[],
+      OEISClearStore[], OEISUseStore[dir, MaxAge -> "x"]}
+  ]],
+  {None, $Failed, $Failed, $Failed},
+  {OEIS::nostore, OEIS::nostore, OEIS::maxage},
+  TestID -> "OEISUseStore-off-and-bad-options"
+]
+
+VerificationTest[
+  OEIS`Private`OEISParsebFile[
+    "# comment\n-1 0012\r\n\n0  -123456789012345678901234567890 # note\n"],
+  {{-1, 12}, {0, -123456789012345678901234567890}},
+  TestID -> "OEISParsebFile-comments-and-big-integers"
+]
+
+VerificationTest[
+  OEIS`Private`OEISParsebFile /@
+    {"", "<html>", "1 x", "1 2.5", "1 2\n3", "1 Print[7]", $Failed},
+  ConstantArray[$Failed, 7],
+  TestID -> "OEISParsebFile-malformed"
 ]

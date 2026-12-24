@@ -240,10 +240,48 @@ MakeReferencePage[
 
 MakeReferencePage[
   "OEISUpdateStore",
-  "OEISUpdateStore[id] downloads the entry of id again, and its b-file if it was in use, instead of the copy kept for the session. If OEIS does not answer, the copy stays.",
+  "OEISUpdateStore[id] downloads the entry of id again, and its b-file if it was in use, instead of the copy kept for the session or in the store. If OEIS does not answer, the copy stays.",
   {},
   {"OEISUpdateStore[\"A000045\"]"},
   {"OEISImport", "OEISData"}
+];
+
+MakeReferencePage[
+  "OEISUseStore",
+  "OEISUseStore[] keeps on disk the entries and b-files downloaded from now on, and reads them from there, also in later sessions. OEISUseStore[directory] keeps them in directory. OEISUseStore[None] stops using the store. A copy older than MaxAge days is downloaded again; if OEIS does not answer, the old copy is used, with a message.",
+  {{"MaxAge", "30"}},
+  {
+    "OEISUseStore[FileNameJoin[{$TemporaryDirectory, \"OEIS\"}]]",
+    "OEISImport[\"A000045\", \"Description\"]",
+    "OEISUseStore[None]"
+  },
+  {"OEISUpdateStore", "OEISStoreInfo", "OEISClearStore"}
+];
+
+MakeReferencePage[
+  "OEISStoreInfo",
+  "OEISStoreInfo[] lists the files of the store as Associations, with their ID, date and size and whether they are older than MaxAge, e.g. for Dataset[OEISStoreInfo[]].",
+  {},
+  {
+    "OEISUseStore[FileNameJoin[{$TemporaryDirectory, \"OEIS\"}]]",
+    "OEISImport[\"A000045\", \"Description\"]",
+    "OEISStoreInfo[]",
+    "OEISUseStore[None]"
+  },
+  {"OEISUseStore", "OEISClearStore"}
+];
+
+MakeReferencePage[
+  "OEISClearStore",
+  "OEISClearStore[] deletes the files of the store and returns how many. OEISClearStore[id] or OEISClearStore[{id1, id2, ...}] deletes only those of these sequences. Other files of the directory are not touched.",
+  {},
+  {
+    "OEISUseStore[FileNameJoin[{$TemporaryDirectory, \"OEIS\"}]]",
+    "OEISImport[\"A000045\", \"Description\"]",
+    "OEISClearStore[]",
+    "OEISUseStore[None]"
+  },
+  {"OEISUseStore", "OEISStoreInfo"}
 ];
 
 Print["Reference pages done."];
@@ -271,6 +309,11 @@ guideNb = Notebook[
     GuideEntry["OEISFunction", "materialize id[n] in your session, preloaded from OEIS"],
     GuideEntry["OEISCode", "retrieve OEIS's own Mathematica program for id and, with Define -> True, define it under that name"],
     GuideEntry["OEISUpdateStore", "download a sequence again instead of using the copy of the session"],
+
+    Cell["Keep a copy on disk", "GuideFunctionsSubsection"],
+    GuideEntry["OEISUseStore", "keep the entries and b-files on disk, for later sessions"],
+    GuideEntry["OEISStoreInfo", "what the store has"],
+    GuideEntry["OEISClearStore", "delete what the store has"],
 
     Cell["Export and generate files", "GuideFunctionsSubsection"],
     GuideEntry["OEISExport", "export sequence data or citations to .m, .txt, .bib, .html, .wiki, images"],

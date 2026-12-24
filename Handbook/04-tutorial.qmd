@@ -104,6 +104,18 @@ A000108
 
 When OEIS lists several alternative programs for the same sequence, only the first is used, extracted structurally so the others are never evaluated. OEIS's own convention names the sequence function `a` (as in `a(n)`); that token is renamed to `id` throughout, so a genuine `a[n_] := ...` definition on OEIS becomes a real, callable `id[n]` here.
 
+## Keep a copy on disk
+
+Entries and b-files are kept in memory for the session. To keep them on disk too, so that later sessions do not download them again:
+
+```wl
+OEISUseStore[]
+OEISImport["A000045"]     (* downloaded and stored *)
+Dataset[OEISStoreInfo[]]  (* what is stored *)
+```
+
+The store is off until you ask for it, and has to be asked for in each session (or in your `init.m`). It keeps the files as OEIS publishes them, by default in `ApplicationData/OEIS` inside `$UserBaseDirectory`; `OEISUseStore["directory"]` uses another place. A copy older than 30 days is downloaded again (`MaxAge -> 7` changes the days); if OEIS does not answer, the old copy is used, with a message. `OEISUpdateStore["A000045"]` downloads a sequence again at once, and `OEISClearStore[]` deletes what is stored. Searches are not stored.
+
 ## Export data and citations
 
 `OEISExport` picks the output format from the file extension. Every `OEISExport`/`OEISImport` function also accepts a *list* of IDs to batch-process several sequences at once.

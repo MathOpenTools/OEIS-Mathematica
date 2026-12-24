@@ -10,6 +10,7 @@ Every public symbol OEIS.m exports, alphabetically. Each links to its generated 
 |---|---|---|
 | `OEISbFile` | `OEISbFile[id, VMax, filename]` | Writes a b-file for `id(n)` up to VMax. Uses a locally predefined `id[n_] := ...` when present; otherwise falls back to published OEIS data. |
 | `OEISCitation` | `OEISCitation[id, format]` | A citation string for id in `"BibTeX"` or `"Wiki"` format, without writing to a file. |
+| `OEISClearStore` | `OEISClearStore[]` / `OEISClearStore[id]` | Deletes the files of the store, or only those of `id` (or of a list of IDs), and returns how many. Other files of the directory are not touched. |
 | `OEISCode` | `OEISCode[id, opts]` | Returns OEIS's own Mathematica program for id, without running it; `Define -> True` runs that third-party code and defines it under the name id. Options: `Define`, `Output`. |
 | `OEISData` | `OEISData[id]` | The full entry for id as an Association, e.g. for `Dataset[OEISData[id]]`. Thin wrapper around `OEISImport[id, "Entry"]`. |
 | `OEISExport` | `OEISExport[id, filename]` | Exports sequence data or citation info, format chosen from filename's extension: `.m`/`.gp`, `.txt`/`.csv`/`.tsv`/`.dat`, image formats, `.bib`, `.html`, `.wiki`. |
@@ -21,9 +22,11 @@ Every public symbol OEIS.m exports, alphabetically. Each links to its generated 
 | `OEISSearch` | `OEISSearch[text]` / `OEISSearch[{n1,n2,...}]` | Search OEIS by free text or by a sequence of numbers; up to 10 results as Entry Associations. |
 | `OEISSequence` | `OEISSequence[id][property]` | A lazy object wrapping one ID; nothing is fetched until a property is accessed. See @sec-structured-data. |
 | `OEISServerURL` | `OEISServerURL` | The base URL used to build every OEIS request (`"https://oeis.org/"`). |
+| `OEISStoreInfo` | `OEISStoreInfo[]` | Lists the files of the store as Associations (`"ID"`, `"File"`, `"Date"`, `"Bytes"`, `"Expired"`), e.g. for `Dataset[OEISStoreInfo[]]`. |
 | `OEISTotalNumberOfSequences` | `OEISTotalNumberOfSequences[]` | An estimate of how many sequences OEIS currently contains, by checking connectivity. Option: `URL`. |
-| `OEISUpdateStore` | `OEISUpdateStore[id]` | Downloads the entry of id again, and its b-file if it was in use, instead of the copy kept for the session. If OEIS does not answer, the copy stays. |
+| `OEISUpdateStore` | `OEISUpdateStore[id]` | Downloads the entry of id again, and its b-file if it was in use, instead of the copy kept for the session or in the store. If OEIS does not answer, the copy stays. |
 | `OEISURL` | `OEISURL[id, opts]` | Builds a sequence URL, or its b-file URL with `bFile -> True`. Options: `URL`, `bFile`. |
+| `OEISUseStore` | `OEISUseStore[dir]` | Keeps on disk the entries and b-files downloaded from now on, and reads them from there, also in later sessions. Without `dir`, in the user directory of Mathematica; `OEISUseStore[None]` stops using it. Option: `MaxAge`, the days after which a copy is downloaded again (30). |
 | `OEISValidateIDQ` | `OEISValidateIDQ[id]` | Checks that id (or every id in a list) has the canonical OEIS shape, "A" followed by 6 digits. |
 
 ```{=latex}
@@ -32,7 +35,7 @@ Every public symbol OEIS.m exports, alphabetically. Each links to its generated 
 
 ## Option symbols
 
-`AddHelp`, `bFile`, `Define`, `Output`, `URL` are the option names used above; `URLType` is declared but not currently used by any function.
+`AddHelp`, `bFile`, `Define`, `MaxAge`, `Output`, `URL` are the option names used above; `URLType` is declared but not currently used by any function.
 
 ## By task
 
@@ -40,6 +43,7 @@ Every public symbol OEIS.m exports, alphabetically. Each links to its generated 
   `OEISTotalNumberOfSequences`
 - **Retrieve data:** `OEISImport`, `OEISFunction`, `OEISData`, `OEISCode`,\
   `OEISUpdateStore`
+- **Keep a copy on disk:** `OEISUseStore`, `OEISStoreInfo`, `OEISClearStore`
 - **Search and discover:** `OEISSearch`, `OEISRelated`, `OEISGraph`, `OEISRandom`
 - **Structured objects:** `OEISSequence`
 - **Write files:** `OEISExport`, `OEISbFile`

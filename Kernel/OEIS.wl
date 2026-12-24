@@ -80,7 +80,20 @@ OEISCitation::usage =
 OEISUpdateStore::usage =
   "OEISUpdateStore[ID] downloads the entry of ID again, and its " <>
   "b-file if it was in use, instead of the copy kept for the " <>
-  "session. If OEIS does not answer, the copy stays.";
+  "session or in the store. If OEIS does not answer, the copy stays.";
+OEISUseStore::usage =
+  "OEISUseStore[] keeps on disk the entries and b-files downloaded " <>
+  "from now on, and reads them from there, also in later sessions.\n" <>
+  "OEISUseStore[directory] keeps them in directory.\n" <>
+  "OEISUseStore[None] stops using the store. MaxAge -> n sets the " <>
+  "days after which a copy is downloaded again (30).";
+OEISStoreInfo::usage =
+  "OEISStoreInfo[] lists the files of the store, with their date " <>
+  "and size, e.g. for Dataset[OEISStoreInfo[]].";
+OEISClearStore::usage =
+  "OEISClearStore[] deletes the files of the store and returns how " <>
+  "many; OEISClearStore[ID] or OEISClearStore[{ID1, ID2, ...}] only " <>
+  "those of these sequences.";
 OEISRandom::usage =
   "OEISRandom[] returns the Entry Association for a randomly " <>
   "chosen OEIS sequence.";
@@ -106,6 +119,7 @@ URLType::usage = "URLType";
 AddHelp::usage = "AddHelp";
 Output::usage = "Output";
 Define::usage = "Define";
+MaxAge::usage = "MaxAge";
 
 OEIS::conopen = "Cannot connect to OEIS Server: `1`";
 OEIS::bFile = "Cannot read OEIS data from the official JSON API: `1`";
@@ -116,6 +130,13 @@ OEIS::nomath = "No Mathematica program is listed for `1` on OEIS.";
 OEIS::codeparse =
   "Could not parse or evaluate the Mathematica program OEIS lists " <>
   "for `1`.";
+
+OEIS::stale =
+  "OEIS did not answer: using the copy of `1` stored on `2`.";
+OEIS::nostore =
+  "There is no store in use: OEISUseStore[] starts one.";
+OEIS::storedir = "The directory `1` cannot be used for the store.";
+OEIS::maxage = "MaxAge -> `1` should be a number of days, or Infinity.";
 
 Unprotect["`*"]; 
 Begin["`Private`"];
@@ -135,7 +156,10 @@ ClearAll[
   OEISGetResults, OEISFormatID, OEISEntryAssociation, OEISLookupValue,
   OEISParseTerms, OEISParseInteger, OEISReadbFile, OEISFetchViaCurl,
   OEISMakePairs, OEISParseOffset, OEISParseDateTokens,
-  OEISRequest, OEISDownloadEntry, OEISDownloadbFile
+  OEISRequest, OEISDownloadEntry, OEISDownloadbFile, OEISParsebFile,
+  OEISDownload, OEISFetchFile, OEISFetchFileViaCurl, OEISReadFile,
+  OEISStoreFile, OEISPendingFile, OEISKeepFile, OEISDropFile,
+  OEISStoredQ, OEISStoreFiles, OEISFromStore, OEISForget
 ];
 
 (* Build the official OEIS search URL for an arbitrary query string, e.g.
@@ -162,37 +186,61 @@ OEISReadJSONQuery[query_String] := Module[{result},
 OEISReadJSON[ID_String] := OEISReadJSONQuery["id:" <> ID];
 
 (* Download a published b-file (lines "n a(n)", "#" comments) and parse
-   it into {n, a(n)} pairs with the same checks as OEISParseTerms, so
-   nothing in it is evaluated. Gives $Failed if it cannot be read. *)
-OEISDownloadbFile[ID_String] := Module[{url, text, lines, pairs},
+   it. Gives $Failed if it cannot be read. *)
+OEISDownloadbFile[ID_String] := Module[{url, text},
   url = OEISURL[ID, bFile -> True];
   text = Quiet@Check[
     TimeConstrained[Import[url, "Text"], OEISTimeout, $Failed],
     $Failed
   ];
   If[!StringQ[text], text = OEISFetchViaCurl[url]];
+  OEISParsebFile[text]
+];
+
+(* The {n, a(n)} pairs of a b-file. Every line must start with two
+   integers, checked before reading them, and only the numbers are
+   read: nothing is evaluated. ReadList is several times faster than
+   going term by term, in files of 100,000 of them. *)
+OEISParsebFile[text_] := Module[{lines, stream, pairs},
   If[!StringQ[text], Return[$Failed]];
   lines = Select[
-    StringTrim /@ StringSplit[text, "\n"],
+    StringTrim[StringSplit[text, "\n"]],
     # =!= "" && !StringStartsQ[#, "#"] &
   ];
-  pairs = StringSplit /@ lines;
-  If[pairs === {} || !AllTrue[pairs,
-      Length[#] >= 2 &&
-        AllTrue[Take[#, 2], StringMatchQ[#, RegularExpression["-?[0-9]+"]] &] &
+  If[lines === {} || !AllTrue[
+      StringMatchQ[
+        lines, RegularExpression["-?[0-9]+\\s+-?[0-9]+(\\s.*)?"]
+      ], TrueQ
     ],
     Return[$Failed]
   ];
-  Map[OEISParseInteger, Take[#, 2] & /@ pairs, {2}]
+  (* without what follows the two numbers *)
+  lines = StringReplace[
+    lines, RegularExpression["^(\\S+\\s+\\S+).*$"] -> "$1"
+  ];
+  stream = StringToStream[StringRiffle[lines, "\n"]];
+  pairs = ReadList[stream, {Number, Number}];
+  Close[stream];
+  pairs
 ];
 
-(* The b-files already read, kept for the rest of the session like the
-   entries of OEISRequest; a failed download is not kept either. *)
+(* The entries and the b-files already read, kept for the rest of the
+   session; a failed download is not kept. *)
+OEISEntryMemory = <||>;
 OEISbFileMemory = <||>;
+
+(* Without IDs, forgets everything *)
+OEISForget[] := (OEISEntryMemory = <||>; OEISbFileMemory = <||>;);
+OEISForget[IDs_List] := (
+  OEISEntryMemory = KeyDrop[OEISEntryMemory, IDs];
+  OEISbFileMemory = KeyDrop[OEISbFileMemory, IDs];
+);
 
 OEISReadbFile[ID_String] := Module[{pairs},
   If[KeyExistsQ[OEISbFileMemory, ID], Return[OEISbFileMemory[ID]]];
-  pairs = OEISDownloadbFile[ID];
+  pairs = If[OEISStoreDirectory === None,
+    OEISDownloadbFile[ID], OEISFromStore[ID, "bFile"]
+  ];
   If[pairs =!= $Failed, OEISbFileMemory[ID] = pairs];
   pairs
 ];
@@ -433,26 +481,204 @@ OEISDownloadEntry[ID_String] := Module[{json, result},
    is returned but deliberately left unmemoized, so a transient network
    or server problem doesn't permanently poison the cache for the rest
    of the session. *)
-OEISRequest[ID_String] := Module[{entry = OEISDownloadEntry[ID]},
-  If[entry === $Failed, $Failed, OEISRequest[ID] = entry]
+OEISRequest[ID_String] := Module[{entry},
+  If[KeyExistsQ[OEISEntryMemory, ID], Return[OEISEntryMemory[ID]]];
+  entry = If[OEISStoreDirectory === None,
+    OEISDownloadEntry[ID], OEISFromStore[ID, "Entry"]
+  ];
+  If[entry =!= $Failed, OEISEntryMemory[ID] = entry];
+  entry
+];
+
+(* ---- The store: copies on disk, only after OEISUseStore ----
+
+   One file per download, exactly as OEIS sends it: A000045.json for the
+   entry and b000045.txt for the b-file. They are read with the same
+   checks as a download, never evaluated, and their age is the date of
+   the file. *)
+
+(* Days a copy lasts by default *)
+OEISStoreDays = 30;
+
+OEISStoreDirectory = None;
+OEISStoreMaxAge = OEISStoreDays;
+
+(* The only names the store writes, and so the only ones it deletes: the
+   directory may have other files. The pending ones carry the process *)
+OEISStoreName =
+  RegularExpression["(A[0-9]{6}\\.json|b[0-9]{6}\\.txt)(\\.[0-9]+\\.new)?"];
+
+OEISStoreFile[ID_String, kind_String] := FileNameJoin[{
+  OEISStoreDirectory,
+  If[kind === "Entry",
+    ID <> ".json", OEISURL[ID, URL -> False, bFile -> True]
+  ]
+}];
+OEISPendingFile[ID_String, kind_String] :=
+  OEISStoreFile[ID, kind] <> "." <> ToString[$ProcessID] <> ".new";
+
+(* Save a URL as it comes, with the system curl if Mathematica cannot
+   (see OEISReadJSONQuery). True or False. *)
+OEISFetchFile[url_String, file_String] := Module[{saved},
+  saved = Quiet@Check[
+    TimeConstrained[URLSave[url, file], OEISTimeout, $Failed], $Failed
+  ];
+  (saved =!= $Failed && FileExistsQ[file]) ||
+    OEISFetchFileViaCurl[url, file]
+];
+OEISFetchFileViaCurl[url_String, file_String] := Module[{proc},
+  proc = Quiet@Check[
+    RunProcess[{
+      "bash", "-c",
+      "unset LD_LIBRARY_PATH; " <>
+      "exec curl -sSfL --max-time \"$3\" -o \"$2\" \"$1\"",
+      "curl-oeis", url, file, ToString[OEISTimeout]
+    }],
+    $Failed
+  ];
+  proc =!= $Failed && proc["ExitCode"] === 0
+];
+
+(* The entry or the pairs in a file, or $Failed *)
+OEISReadFile[file_String, "Entry"] := Module[{json, result},
+  json = Quiet@Check[Import[file, "JSON"], $Failed];
+  If[json === $Failed, Return[$Failed]];
+  result = OEISGetResult[json];
+  If[MissingQ[result], $Failed, result]
+];
+OEISReadFile[file_String, "bFile"] :=
+  OEISParsebFile[Quiet@Check[Import[file, "Text"], $Failed]];
+
+(* Download without touching the copy in use. With a store, the file
+   waits as pending until OEISKeepFile; one that cannot be read is
+   deleted. *)
+OEISDownload[ID_String, kind_String] := Module[{file, url, value},
+  If[OEISStoreDirectory === None,
+    Return[If[kind === "Entry",
+      OEISDownloadEntry[ID], OEISDownloadbFile[ID]
+    ]]
+  ];
+  file = OEISPendingFile[ID, kind];
+  url = If[kind === "Entry", OEISJSONURL[ID], OEISURL[ID, bFile -> True]];
+  value = If[OEISFetchFile[url, file], OEISReadFile[file, kind], $Failed];
+  If[value === $Failed, OEISDropFile[file]];
+  value
+];
+OEISDropFile[file_String] := If[FileExistsQ[file], DeleteFile[file]];
+OEISKeepFile[ID_String, kind_String] := If[OEISStoreDirectory =!= None,
+  OEISDropFile[OEISStoreFile[ID, kind]];
+  RenameFile[OEISPendingFile[ID, kind], OEISStoreFile[ID, kind]]
+];
+
+OEISStoredQ[ID_String, kind_String] :=
+  OEISStoreDirectory =!= None && FileExistsQ[OEISStoreFile[ID, kind]];
+
+(* The copy, if it is recent; if not, a download; and if OEIS does not
+   answer, the old copy, with a message. *)
+OEISFromStore[ID_String, kind_String] := Module[{file, value, old},
+  file = OEISStoreFile[ID, kind];
+  old = If[OEISStoredQ[ID, kind], OEISReadFile[file, kind], $Failed];
+  If[old =!= $Failed && !OEISExpiredQ[file], Return[old]];
+  value = OEISDownload[ID, kind];
+  Which[
+    value =!= $Failed, OEISKeepFile[ID, kind]; value,
+    old =!= $Failed,
+      Message[
+        OEIS::stale, ID,
+        DateString[FileDate[file], {"Year", "-", "Month", "-", "Day"}]
+      ];
+      old,
+    True, $Failed
+  ]
+];
+OEISExpiredQ[file_String] :=
+  AbsoluteTime[] - AbsoluteTime[FileDate[file]] > 86400 OEISStoreMaxAge;
+
+Options[OEISUseStore] = {MaxAge -> OEISStoreDays};
+
+(* The memory of the session is emptied so that what was already
+   downloaded also gets to the store. *)
+OEISUseStore[
+  dir : (_String | None | Automatic) : Automatic, OptionsPattern[]
+] := Module[{days = OptionValue[MaxAge], path},
+  If[!(TrueQ[NonNegative[days]] || days === Infinity),
+    Message[OEIS::maxage, days]; Return[$Failed]
+  ];
+  If[dir === None, OEISStoreDirectory = None; Return[None]];
+  path = If[dir === Automatic,
+    FileNameJoin[{$UserBaseDirectory, "ApplicationData", "OEIS"}],
+    ExpandFileName[dir]
+  ];
+  If[!DirectoryQ[path],
+    Quiet[CreateDirectory[path, CreateIntermediateDirectories -> True]]
+  ];
+  If[!DirectoryQ[path],
+    Message[OEIS::storedir, path]; Return[$Failed]
+  ];
+  OEISForget[];
+  OEISStoreMaxAge = days;
+  OEISStoreDirectory = path
+];
+
+OEISStoreFiles[] := Select[
+  FileNames["*", OEISStoreDirectory],
+  StringMatchQ[FileNameTake[#], OEISStoreName] && !DirectoryQ[#] &
+];
+
+OEISStoreInfo[] := If[OEISStoreDirectory === None,
+  Message[OEIS::nostore]; $Failed,
+  <|
+    "ID" -> "A" <> StringTake[FileNameTake[#], {2, 7}],
+    "File" -> FileNameTake[#],
+    "Date" -> DateString[
+      FileDate[#], {"Year", "-", "Month", "-", "Day"}
+    ],
+    "Bytes" -> FileByteCount[#],
+    "Expired" -> OEISExpiredQ[#]
+  |> & /@ Select[OEISStoreFiles[], !StringEndsQ[#, ".new"] &]
+];
+
+OEISClearStore[] := Module[{files},
+  If[OEISStoreDirectory === None,
+    Message[OEIS::nostore]; Return[$Failed]
+  ];
+  files = OEISStoreFiles[];
+  DeleteFile[files]; OEISForget[];
+  Length[files]
+];
+OEISClearStore[ID_String?OEISValidateIDQ] := OEISClearStore[{ID}];
+OEISClearStore[IDs_List?OEISValidateIDQ] := Module[{files},
+  If[OEISStoreDirectory === None,
+    Message[OEIS::nostore]; Return[$Failed]
+  ];
+  files = Select[OEISStoreFiles[],
+    MemberQ[IDs, "A" <> StringTake[FileNameTake[#], {2, 7}]] &
+  ];
+  DeleteFile[files]; OEISForget[IDs];
+  Length[files]
 ];
 
 (* Replaces what is kept for ID with what OEIS publishes now. Both
    downloads come first: if one fails, nothing changes. *)
 OEISUpdateStore[ID_?OEISValidateIDQ] := Module[{entry, pairs},
-  entry = OEISDownloadEntry[ID];
+  entry = OEISDownload[ID, "Entry"];
   If[entry === $Failed,
     Message[OEIS::conopen, OEISJSONURL[ID]]; Return[$Failed]
   ];
-  If[KeyExistsQ[OEISbFileMemory, ID],
-    pairs = OEISDownloadbFile[ID];
+  If[KeyExistsQ[OEISbFileMemory, ID] || OEISStoredQ[ID, "bFile"],
+    pairs = OEISDownload[ID, "bFile"];
     If[pairs === $Failed,
+      If[OEISStoreDirectory =!= None,
+        OEISDropFile[OEISPendingFile[ID, "Entry"]]
+      ];
       Message[OEIS::conopen, OEISURL[ID, bFile -> True]];
       Return[$Failed]
     ];
+    OEISKeepFile[ID, "bFile"];
     OEISbFileMemory[ID] = pairs
   ];
-  OEISRequest[ID] = entry;
+  OEISKeepFile[ID, "Entry"];
+  OEISEntryMemory[ID] = entry;
   ID
 ];
 

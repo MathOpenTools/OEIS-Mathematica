@@ -1,0 +1,92 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 11.2' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       158,          7]
+NotebookDataLength[      2892,         83]
+NotebookOptionsPosition[      1447,         56]
+NotebookOutlinePosition[      1791,         71]
+CellTagsIndexPosition[      1748,         68]
+WindowTitle->OEISClearStore
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell["OEISClearStore", "ObjectName"],
+
+Cell["\<\
+OEISClearStore[] deletes the files of the store and returns how many. \
+OEISClearStore[id] or OEISClearStore[{id1, id2, ...}] deletes only those of \
+these sequences. Other files of the directory are not touched.\
+\>", "Usage"],
+
+Cell[CellGroupData[{
+
+Cell["Basic Examples", "ExampleSection"],
+
+Cell["OEISUseStore[FileNameJoin[{$TemporaryDirectory, \"OEIS\"}]]", "Input"],
+
+Cell["\"/tmp/OEIS\"", "Output"],
+
+Cell["OEISImport[\"A000045\", \"Description\"]", "Input"],
+
+Cell["\<\
+\"Fibonacci numbers: F(n) = F(n-1) + F(n-2) with F(0) = 0 and F(1) = 1.\"\
+\>", "Output"],
+
+Cell["OEISClearStore[]", "Input"],
+
+Cell["1", "Output"],
+
+Cell["OEISUseStore[None]", "Input"],
+
+Cell["None", "Output"]
+}, Open  ]],
+
+Cell["See Also", "SeeAlsoSection"],
+
+Cell["OEISUseStore  \[FilledSmallSquare]  OEISStoreInfo", "SeeAlso"]
+},
+WindowTitle->"OEISClearStore",
+TaggingRules->Association["Paclet" -> "OEIS"],
+FrontEndVersion->"11.2 for Linux x86 (64-bit) (September 10, 2017)",
+StyleDefinitions->"Reference.nb"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[586, 21, 36, 0, 70, "ObjectName",ExpressionUUID->"62e7580e-417f-46c1-bbc3-5ad37fb15e5c"],
+Cell[625, 23, 237, 4, 70, "Usage",ExpressionUUID->"fb1f272b-1f2b-40e2-ad2c-3bd15f9dac44"],
+Cell[CellGroupData[{
+Cell[887, 31, 40, 0, 70, "ExampleSection",ExpressionUUID->"134e711e-335d-495b-b9ab-d8be327db10c"],
+Cell[930, 33, 76, 0, 70, "Input",ExpressionUUID->"f0af5c11-1689-44b1-ac7f-2ff9e317d007"],
+Cell[1009, 35, 31, 0, 70, "Output",ExpressionUUID->"bff530d2-f850-432a-b517-416e1c26d303"],
+Cell[1043, 37, 57, 0, 70, "Input",ExpressionUUID->"4af7192a-e2d7-4846-b6f1-5d7f3dc736e7"],
+Cell[1103, 39, 99, 2, 70, "Output",ExpressionUUID->"03b4a2bd-c12a-4499-8ab4-2ac8a3a3c81e"],
+Cell[1205, 43, 33, 0, 70, "Input",ExpressionUUID->"99a0483b-f524-41a5-a579-08ff388ad01f"],
+Cell[1241, 45, 19, 0, 70, "Output",ExpressionUUID->"29e6d6a2-126c-4236-aea0-864896727c4c"],
+Cell[1263, 47, 35, 0, 70, "Input",ExpressionUUID->"d00bf37d-71f4-434e-b4e7-fcfb4cd678b2"],
+Cell[1301, 49, 22, 0, 70, "Output",ExpressionUUID->"c9969136-35e3-4a3f-b4d5-a6141d4cbb63"]
+}, Open  ]],
+Cell[1338, 52, 34, 0, 70, "SeeAlsoSection",ExpressionUUID->"c9d75321-33f8-4d56-9522-badd4903566c"],
+Cell[1375, 54, 68, 0, 70, "SeeAlso",ExpressionUUID->"bd36d125-646f-4917-8f5c-52459cdfb646"]
+}
+]
+*)
+
+(* End of internal cache information *)

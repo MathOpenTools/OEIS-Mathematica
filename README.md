@@ -138,6 +138,9 @@ OEISImport["A000045", "Description"]
 - OEISFunction
 - OEISCode
 - OEISUpdateStore
+- OEISUseStore
+- OEISStoreInfo
+- OEISClearStore
 - OEISExport
 - OEISbFile
 - OEISData

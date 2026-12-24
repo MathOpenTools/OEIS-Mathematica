@@ -10,10 +10,10 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[       158,          7]
-NotebookDataLength[      7759,        181]
-NotebookOptionsPosition[      3348,        127]
-NotebookOutlinePosition[      3639,        141]
-CellTagsIndexPosition[      3596,        138]
+NotebookDataLength[      8810,        202]
+NotebookOptionsPosition[      3700,        141]
+NotebookOutlinePosition[      3991,        155]
+CellTagsIndexPosition[      3948,        152]
 WindowTitle->OEIS Package
 WindowFrame->Normal*)
 
@@ -68,6 +68,20 @@ Cell["OEISUpdateStore", "GuideFunction"],
 Cell["\<\
 download a sequence again instead of using the copy of the session\
 \>", "GuideText"],
+
+Cell["Keep a copy on disk", "GuideFunctionsSubsection"],
+
+Cell["OEISUseStore", "GuideFunction"],
+
+Cell["keep the entries and b-files on disk, for later sessions", "GuideText"],
+
+Cell["OEISStoreInfo", "GuideFunction"],
+
+Cell["what the store has", "GuideText"],
+
+Cell["OEISClearStore", "GuideFunction"],
+
+Cell["delete what the store has", "GuideText"],
 
 Cell["Export and generate files", "GuideFunctionsSubsection"],
 
@@ -140,49 +154,56 @@ CellTagsIndex->{}
 *)
 (*NotebookFileOutline
 Notebook[{
-Cell[584, 21, 34, 0, 70, "GuideTitle",ExpressionUUID->"41b7e7f5-47e3-43f4-ace3-1aa954c9a801"],
-Cell[621, 23, 161, 3, 70, "GuideAbstract",ExpressionUUID->"ca56815b-2380-4743-9508-c6b96c8a82e8"],
-Cell[785, 28, 66, 0, 70, "GuideFunctionsSubsection",ExpressionUUID->"a1e06bcc-6897-4550-9948-115423dd433e"],
-Cell[854, 30, 40, 0, 70, "GuideFunction",ExpressionUUID->"f346dd4e-b7d7-4357-a5a5-92c8b828cf1b"],
-Cell[897, 32, 74, 0, 70, "GuideText",ExpressionUUID->"752663fb-ee7f-410a-beae-21bf0911b666"],
-Cell[974, 34, 32, 0, 70, "GuideFunction",ExpressionUUID->"cbf39632-2da5-4647-acc8-fd3e61bda780"],
-Cell[1009, 36, 51, 0, 70, "GuideText",ExpressionUUID->"ff914db4-123e-4687-b1dd-14bd0edf64e4"],
-Cell[1063, 38, 38, 0, 70, "GuideFunction",ExpressionUUID->"5a283919-7ad0-45ff-89a2-29fb1ae36720"],
-Cell[1104, 40, 61, 0, 70, "GuideText",ExpressionUUID->"bf333ff7-33bc-43be-be07-cb6555efdb96"],
-Cell[1168, 42, 51, 0, 70, "GuideFunction",ExpressionUUID->"8f69902e-b791-4dda-a3a8-9b565e687716"],
-Cell[1222, 44, 68, 0, 70, "GuideText",ExpressionUUID->"053572e5-0e1d-4ff7-99e5-ca47aeda55e6"],
-Cell[1293, 46, 58, 0, 70, "GuideFunctionsSubsection",ExpressionUUID->"d0d9097a-1896-48e9-a4e9-499166e06cda"],
-Cell[1354, 48, 35, 0, 70, "GuideFunction",ExpressionUUID->"1926d305-8c67-450d-94ae-d33f652f6ee9"],
-Cell[1392, 50, 94, 2, 70, "GuideText",ExpressionUUID->"ddf89913-9742-4c26-9795-d8d519494e6b"],
-Cell[1489, 54, 37, 0, 70, "GuideFunction",ExpressionUUID->"857fe294-a09f-47a4-8e84-2675bde60b75"],
-Cell[1529, 56, 75, 0, 70, "GuideText",ExpressionUUID->"0542e21f-9b3d-4c28-b3c3-881bd7a5d8bf"],
-Cell[1607, 58, 33, 0, 70, "GuideFunction",ExpressionUUID->"5aad78fc-25d1-44f9-b0e1-877c25bad11c"],
-Cell[1643, 60, 129, 3, 70, "GuideText",ExpressionUUID->"7cc28901-9ce0-46a6-b962-8244a3c2ec2d"],
-Cell[1775, 65, 40, 0, 70, "GuideFunction",ExpressionUUID->"3c2d0d1c-d422-4157-9bcc-06e9fc04ffb0"],
-Cell[1818, 67, 95, 2, 70, "GuideText",ExpressionUUID->"ada6aa32-097d-4e20-b8d2-81e8f91285d7"],
-Cell[1916, 71, 61, 0, 70, "GuideFunctionsSubsection",ExpressionUUID->"d32f0fd9-abff-4bdf-b180-e1e04020f0d9"],
-Cell[1980, 73, 35, 0, 70, "GuideFunction",ExpressionUUID->"acf8f25c-2f82-496f-ba45-2c55b4a7b481"],
-Cell[2018, 75, 102, 2, 70, "GuideText",ExpressionUUID->"ac4d039e-71a0-41a6-8db5-13a21c3e49ad"],
-Cell[2123, 79, 34, 0, 70, "GuideFunction",ExpressionUUID->"2e59a08c-a728-42c1-b16f-b1e0e0617196"],
-Cell[2160, 81, 83, 1, 70, "GuideText",ExpressionUUID->"8d8328e1-6a33-44f7-b26b-37355e4f22a3"],
-Cell[2246, 84, 55, 0, 70, "GuideFunctionsSubsection",ExpressionUUID->"bd35d4b8-513e-475e-9871-58560ab75b79"],
-Cell[2304, 86, 35, 0, 70, "GuideFunction",ExpressionUUID->"1fdb73be-8752-4c8c-8678-b7845fdc1631"],
-Cell[2342, 88, 73, 0, 70, "GuideText",ExpressionUUID->"8e64fcfe-d751-4ebf-883e-41fc5cfb6154"],
-Cell[2418, 90, 36, 0, 70, "GuideFunction",ExpressionUUID->"594c75c0-6312-46bc-8fcf-4680fd59ffbf"],
-Cell[2457, 92, 70, 0, 70, "GuideText",ExpressionUUID->"a85db4d1-ecca-4c51-a248-fd7ffdcd53e1"],
-Cell[2530, 94, 34, 0, 70, "GuideFunction",ExpressionUUID->"5c34d4b5-5132-432a-8891-91ea72f33881"],
-Cell[2567, 96, 82, 1, 70, "GuideText",ExpressionUUID->"429d58ae-7b0a-429b-829f-8ba4102bebd0"],
-Cell[2652, 99, 35, 0, 70, "GuideFunction",ExpressionUUID->"ce9d603b-970f-492a-a243-599026d74f57"],
-Cell[2690, 101, 73, 0, 70, "GuideText",ExpressionUUID->"0a132656-4e66-4437-82e1-b39d44ac9e9f"],
-Cell[2766, 103, 65, 0, 70, "GuideFunctionsSubsection",ExpressionUUID->"9571abe0-c7d8-4963-90dd-d78de591f94a"],
-Cell[2834, 105, 33, 0, 70, "GuideFunction",ExpressionUUID->"78104d8d-1f01-45cc-81cf-89ad33ef891e"],
-Cell[2870, 107, 94, 2, 70, "GuideText",ExpressionUUID->"fb7f971f-26ee-44c6-a579-7580bab0b796"],
-Cell[2967, 111, 37, 0, 70, "GuideFunction",ExpressionUUID->"dd69db87-a692-4aac-be69-ba6e671adf55"],
-Cell[3007, 113, 93, 2, 70, "GuideText",ExpressionUUID->"08c44cc0-a547-40f1-b4e1-13d0f96bc71b"],
-Cell[3103, 117, 37, 0, 70, "GuideFunction",ExpressionUUID->"d0df0e62-c851-406f-9638-31ae9d4eb9ba"],
-Cell[3143, 119, 99, 2, 70, "GuideText",ExpressionUUID->"da26b703-3c2e-406e-906e-527ae6d11a83"],
-Cell[3245, 123, 44, 0, 70, "RelatedTutorialsSection",ExpressionUUID->"594d7cba-32b4-4bc3-b070-2cac81a978a2"],
-Cell[3292, 125, 52, 0, 70, "RelatedTutorials",ExpressionUUID->"59c46d24-5b3b-49a5-90e4-83ee517daa1f"]
+Cell[584, 21, 34, 0, 70, "GuideTitle",ExpressionUUID->"33bf759f-b295-4559-9aa6-91af345cbbd4"],
+Cell[621, 23, 161, 3, 70, "GuideAbstract",ExpressionUUID->"79cd90da-ff78-4b6b-9c2d-2e590cb25c07"],
+Cell[785, 28, 66, 0, 70, "GuideFunctionsSubsection",ExpressionUUID->"082577d4-84e5-41da-83e0-2775002f6a9e"],
+Cell[854, 30, 40, 0, 70, "GuideFunction",ExpressionUUID->"d81dc6ef-71d6-4157-9371-a5fa6eb9ae78"],
+Cell[897, 32, 74, 0, 70, "GuideText",ExpressionUUID->"fb5f0faf-69f6-4b5c-b005-6d993ccf8dd3"],
+Cell[974, 34, 32, 0, 70, "GuideFunction",ExpressionUUID->"2d6c8c06-bbe0-4b89-a54e-cf823c781339"],
+Cell[1009, 36, 51, 0, 70, "GuideText",ExpressionUUID->"7010c53d-3a13-4ab0-9d80-eb9813eb825d"],
+Cell[1063, 38, 38, 0, 70, "GuideFunction",ExpressionUUID->"67d7c9c9-976d-423b-b5d1-500aeed1e441"],
+Cell[1104, 40, 61, 0, 70, "GuideText",ExpressionUUID->"a36edb3b-e606-42d0-932d-a57d83eb208f"],
+Cell[1168, 42, 51, 0, 70, "GuideFunction",ExpressionUUID->"c27af0cc-9ae8-41a2-9af2-a79d51efb98f"],
+Cell[1222, 44, 68, 0, 70, "GuideText",ExpressionUUID->"4b44958e-ab4a-40bb-929d-d343e5118dd2"],
+Cell[1293, 46, 58, 0, 70, "GuideFunctionsSubsection",ExpressionUUID->"b1f11fe3-1c6e-4467-94ae-18bacb761a10"],
+Cell[1354, 48, 35, 0, 70, "GuideFunction",ExpressionUUID->"6144888e-837d-404c-af2b-5ad06d1274da"],
+Cell[1392, 50, 94, 2, 70, "GuideText",ExpressionUUID->"1a256bd3-840d-4504-8ef2-f966d2d8c22a"],
+Cell[1489, 54, 37, 0, 70, "GuideFunction",ExpressionUUID->"7c1ddaf3-5e22-40e9-bbb7-afaa157d0455"],
+Cell[1529, 56, 75, 0, 70, "GuideText",ExpressionUUID->"00d277b6-8fdb-4ebe-b828-eede825a101d"],
+Cell[1607, 58, 33, 0, 70, "GuideFunction",ExpressionUUID->"785e0f05-04a2-42a1-ba83-a19fc0571058"],
+Cell[1643, 60, 129, 3, 70, "GuideText",ExpressionUUID->"b3e64f31-bae8-4da3-905b-5c8df6a9878d"],
+Cell[1775, 65, 40, 0, 70, "GuideFunction",ExpressionUUID->"e4ade627-fb84-44a0-a022-225f5fd3bcd9"],
+Cell[1818, 67, 95, 2, 70, "GuideText",ExpressionUUID->"0576375f-c099-46b0-a3b2-29196ad49257"],
+Cell[1916, 71, 55, 0, 70, "GuideFunctionsSubsection",ExpressionUUID->"06df039a-ba53-4a2b-9193-15b455bb0f05"],
+Cell[1974, 73, 37, 0, 70, "GuideFunction",ExpressionUUID->"cb7cf63f-f9b3-4089-853e-dc287c343f7d"],
+Cell[2014, 75, 77, 0, 70, "GuideText",ExpressionUUID->"42965ba3-cc27-49fe-95d4-910df0ce87f2"],
+Cell[2094, 77, 38, 0, 70, "GuideFunction",ExpressionUUID->"a8795dc8-15c5-4829-8d16-863b0b3c0ad9"],
+Cell[2135, 79, 39, 0, 70, "GuideText",ExpressionUUID->"2c407826-3199-4493-bfaa-76ddd0d42c89"],
+Cell[2177, 81, 39, 0, 70, "GuideFunction",ExpressionUUID->"127c8476-9a3a-4ccd-989e-82ced3cfc8d1"],
+Cell[2219, 83, 46, 0, 70, "GuideText",ExpressionUUID->"ce3b4da6-9852-491f-88c7-de5010bf5906"],
+Cell[2268, 85, 61, 0, 70, "GuideFunctionsSubsection",ExpressionUUID->"ee161489-74ac-4bf5-ba7f-4e80d41acbc1"],
+Cell[2332, 87, 35, 0, 70, "GuideFunction",ExpressionUUID->"1d53ac5b-d917-48ff-8f4f-e551e201875c"],
+Cell[2370, 89, 102, 2, 70, "GuideText",ExpressionUUID->"e8948d7d-6379-4702-a732-b25a201a71b1"],
+Cell[2475, 93, 34, 0, 70, "GuideFunction",ExpressionUUID->"cc053f29-6ab2-4d5e-b92a-d3053381c7d5"],
+Cell[2512, 95, 83, 1, 70, "GuideText",ExpressionUUID->"c9d9ac09-53df-48d2-8d8a-07cbc589ec9a"],
+Cell[2598, 98, 55, 0, 70, "GuideFunctionsSubsection",ExpressionUUID->"fee05c34-3dfd-4fb7-8c5f-5b9b471e6715"],
+Cell[2656, 100, 35, 0, 70, "GuideFunction",ExpressionUUID->"fe54966d-08a1-4948-b189-085f88f2f103"],
+Cell[2694, 102, 73, 0, 70, "GuideText",ExpressionUUID->"ef484fa8-f53b-4b3b-9140-bfd542f15a6b"],
+Cell[2770, 104, 36, 0, 70, "GuideFunction",ExpressionUUID->"7d0bbf23-7cfd-4e7d-8742-dad8cc3536e1"],
+Cell[2809, 106, 70, 0, 70, "GuideText",ExpressionUUID->"088e531d-25f9-4c17-949a-99f43ed2acbb"],
+Cell[2882, 108, 34, 0, 70, "GuideFunction",ExpressionUUID->"bd5682eb-400d-402e-99ae-f5a83e65cff3"],
+Cell[2919, 110, 82, 1, 70, "GuideText",ExpressionUUID->"0e520017-123a-4de2-9549-0b7ec30ba181"],
+Cell[3004, 113, 35, 0, 70, "GuideFunction",ExpressionUUID->"686cc4f9-27d1-40ae-bf22-33ca6d339f21"],
+Cell[3042, 115, 73, 0, 70, "GuideText",ExpressionUUID->"e349121a-52ab-481c-b117-e03fe8291542"],
+Cell[3118, 117, 65, 0, 70, "GuideFunctionsSubsection",ExpressionUUID->"ccf9ffff-fe8f-4254-ac31-25f37821f398"],
+Cell[3186, 119, 33, 0, 70, "GuideFunction",ExpressionUUID->"21a0128f-4197-445a-b911-bc1122dac90c"],
+Cell[3222, 121, 94, 2, 70, "GuideText",ExpressionUUID->"0ea090f9-df1e-4352-860e-0875669742b0"],
+Cell[3319, 125, 37, 0, 70, "GuideFunction",ExpressionUUID->"21a793e7-430c-4f8e-9f9e-517ae2619f5e"],
+Cell[3359, 127, 93, 2, 70, "GuideText",ExpressionUUID->"ebee0e99-d780-4207-b134-9cdbdea82e53"],
+Cell[3455, 131, 37, 0, 70, "GuideFunction",ExpressionUUID->"2f4e91c5-48bb-4660-82c2-030b6ff6057b"],
+Cell[3495, 133, 99, 2, 70, "GuideText",ExpressionUUID->"59ecbacf-0af4-4072-b46d-68c703581d76"],
+Cell[3597, 137, 44, 0, 70, "RelatedTutorialsSection",ExpressionUUID->"f99e114e-3017-4819-8702-aa1e09186c3e"],
+Cell[3644, 139, 52, 0, 70, "RelatedTutorials",ExpressionUUID->"67c2efe1-1d41-49f9-82ab-3fe21ba84a05"]
 }
 ]
 *)

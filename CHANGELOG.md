@@ -19,6 +19,11 @@ All notable changes to this project are documented here. The format follows
   `OEISServerURL`, nothing that touches the network) versus which fail
   cleanly (everything else: Mathics3's `Import` doesn't fetch live
   URLs and `RunProcess`, the `curl` fallback, isn't implemented).
+- `OEISUseStore[]`: keeps the entries and b-files on disk, so that later
+  sessions do not download them again. Off by default; a copy lasts 30
+  days (`MaxAge`), and an older one is still used, with a message, if OEIS
+  does not answer. `OEISStoreInfo[]` lists it and `OEISClearStore[]`
+  deletes it.
 - `OEISUpdateStore[id]`: downloads a sequence again, without reloading the
   package. If OEIS does not answer, the copy of the session stays.
 - `OEISCode[id]`: retrieves the Mathematica program OEIS lists for `id`
@@ -42,6 +47,8 @@ All notable changes to this project are documented here. The format follows
   (`Output -> False` to suppress).
 
 ### Fixed
+- Reading a b-file is about four times faster (100,000 terms, from 5 to 1.2
+  seconds).
 - b-files are downloaded once per session, like the entries, not every
   time they are asked for.
 - `OEISCitation` and the `.bib` and `.html` files of `OEISExport`: the

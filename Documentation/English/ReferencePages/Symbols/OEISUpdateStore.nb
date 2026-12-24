@@ -10,10 +10,10 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[       158,          7]
-NotebookDataLength[      1981,         63]
-NotebookOptionsPosition[      1086,         42]
-NotebookOutlinePosition[      1431,         57]
-CellTagsIndexPosition[      1388,         54]
+NotebookDataLength[      1998,         63]
+NotebookOptionsPosition[      1102,         42]
+NotebookOutlinePosition[      1447,         57]
+CellTagsIndexPosition[      1404,         54]
 WindowTitle->OEISUpdateStore
 WindowFrame->Normal*)
 
@@ -23,8 +23,8 @@ Cell["OEISUpdateStore", "ObjectName"],
 
 Cell["\<\
 OEISUpdateStore[id] downloads the entry of id again, and its b-file if it was \
-in use, instead of the copy kept for the session. If OEIS does not answer, \
-the copy stays.\
+in use, instead of the copy kept for the session or in the store. If OEIS \
+does not answer, the copy stays.\
 \>", "Usage"],
 
 Cell[CellGroupData[{
@@ -56,15 +56,15 @@ CellTagsIndex->{}
 *)
 (*NotebookFileOutline
 Notebook[{
-Cell[587, 21, 37, 0, 70, "ObjectName",ExpressionUUID->"daa44b0c-2c78-4ffc-8f77-46348b9eef5c"],
-Cell[627, 23, 197, 4, 70, "Usage",ExpressionUUID->"2935736e-eb68-4f10-a747-968e61699389"],
+Cell[587, 21, 37, 0, 70, "ObjectName",ExpressionUUID->"23b0c794-2363-4534-ae55-cc24d8dfb738"],
+Cell[627, 23, 213, 4, 70, "Usage",ExpressionUUID->"fb3b1d00-3e90-4848-ad92-4dee7ca3b0f4"],
 Cell[CellGroupData[{
-Cell[849, 31, 40, 0, 70, "ExampleSection",ExpressionUUID->"e48b0c36-c7ac-4958-b337-0fc437502819"],
-Cell[892, 33, 45, 0, 70, "Input",ExpressionUUID->"8d589af2-a9d3-4826-b653-3c6f879072b5"],
-Cell[940, 35, 29, 0, 70, "Output",ExpressionUUID->"6d288202-14fc-4a35-8d0a-08ea17b07712"]
+Cell[865, 31, 40, 0, 70, "ExampleSection",ExpressionUUID->"719b6444-add2-46bd-92d8-e8fca94885da"],
+Cell[908, 33, 45, 0, 70, "Input",ExpressionUUID->"f737a944-89ed-4bcc-b54e-16b02fc2c039"],
+Cell[956, 35, 29, 0, 70, "Output",ExpressionUUID->"b75bc3d3-4e2d-41f0-93a6-d12781fede30"]
 }, Open  ]],
-Cell[984, 38, 34, 0, 70, "SeeAlsoSection",ExpressionUUID->"11c3ad9d-37ed-4f7a-9c31-a3fdb5b433d7"],
-Cell[1021, 40, 61, 0, 70, "SeeAlso",ExpressionUUID->"608ad90e-46a4-418b-8da3-ba03b9d8d485"]
+Cell[1000, 38, 34, 0, 70, "SeeAlsoSection",ExpressionUUID->"d537cb33-4fac-451f-9e80-d88e6ef73e1b"],
+Cell[1037, 40, 61, 0, 70, "SeeAlso",ExpressionUUID->"659948a2-49d0-4359-9ba4-b881a47c5162"]
 }
 ]
 *)
