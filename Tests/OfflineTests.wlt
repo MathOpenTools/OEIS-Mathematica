@@ -555,3 +555,88 @@ VerificationTest[
   {OEIS::loaded, OEIS::loaded},
   TestID -> "OEISVerify-not-against-itself"
 ]
+
+(* OEISCompare with the search of OEIS replaced by each test *)
+SetAttributes[compareTest, HoldAll];
+compareTest[code_] := Block[
+  {OEIS`Private`OEISSearchQuery, Pause, $asked = {}}, code
+];
+fakeEntry[id_, first_, values_] := <|"ID" -> id, "Description" -> "Test",
+  "Data" -> Transpose[
+    {Range[first, first + Length[values] - 1], values}]|>;
+
+VerificationTest[
+  compareTest[
+    OEIS`Private`OEISSearchQuery[_] := {
+      fakeEntry["A000001", 0, {0, 1, 1, 2, 3, 5, 8, 13}],
+      fakeEntry["A000002", 0, {1, 2, 3, 4, 5, 8}],
+      fakeEntry["A000003", -2, {1, 0, 1, -1, 2, -3, 5, -8}]
+    };
+    OEISCompare[{1, -1, 2, -3, 5}]
+  ],
+  {
+    <|"ID" -> "A000003", "Description" -> "Test", "Match" -> "Exact",
+      "Index" -> 0, "Terms" -> 5|>,
+    <|"ID" -> "A000001", "Description" -> "Test", "Match" -> "Signs",
+      "Index" -> 1, "Terms" -> 5|>
+  },
+  TestID -> "OEISCompare-exact-first-and-signs"
+]
+
+(* 60 terms: only the first ones are searched, those the entry has are
+   compared, and one of them that differs discards it *)
+VerificationTest[
+  compareTest[
+    OEIS`Private`OEISSearchQuery[q_] := (AppendTo[$asked, q]; {
+      fakeEntry["A000001", 0, Fibonacci[Range[0, 40]]],
+      fakeEntry["A000002", 0, ReplacePart[
+        Fibonacci[Range[0, 40]], 38 -> 7]]
+    });
+    {#["ID"], #["Index"], #["Terms"]} & /@
+      OEISCompare[Fibonacci[Range[1, 60]]] ->
+      (StringLength[First[$asked]] <= 100)
+  ],
+  {{"A000001", 1, 40}} -> True,
+  TestID -> "OEISCompare-more-terms-than-the-entry"
+]
+
+VerificationTest[
+  compareTest[
+    OEIS`Private`OEISSearchQuery[q_] := (AppendTo[$asked, q];
+      If[StringContainsQ[q, "start=20"], $Failed,
+        Table[fakeEntry["A000001", 1, {1, 2, 3, 4}], {10}]]);
+    {
+      Length[OEISCompare[{1, 2, 3, 4}, MaxResults -> 15]], $asked,
+      Length[OEISCompare[{1, 2, 3, 4}, MaxResults -> 40]]
+    }
+  ],
+  {15, {"1,2,3,4", "1,2,3,4&start=10"}, 20},
+  {OEIS::partial},
+  TestID -> "OEISCompare-pages"
+]
+
+VerificationTest[
+  compareTest[
+    OEIS`Private`OEISSearchQuery[_] := {};
+    {
+      OEISCompare[{1, 2, 3}], OEISCompare[{1, 2, 3, 4}, MaxResults -> 101],
+      OEIS`Private`OEISSearchQuery[_] := $Failed;
+      OEISCompare[{1, 2, 3, 4}]
+    }
+  ],
+  {{}, $Failed, $Failed},
+  {OEIS::fewterms, OEIS::maxresults},
+  TestID -> "OEISCompare-few-terms-and-failures"
+]
+
+VerificationTest[
+  verifyTest[
+    {#["Match"], #["Index"], #["Terms"]} & /@ {
+      OEISCompare[{89, 144, 233, 377}, "A000001"],
+      OEISCompare[{89, -144, 233, -377}, "A000001"],
+      OEISCompare[{89, 144, 233, 378}, "A000001"]
+    }
+  ],
+  {{"Exact", 11, 4}, {"Signs", 11, 4}, {None, None, 0}},
+  TestID -> "OEISCompare-one-sequence-with-its-bfile"
+]

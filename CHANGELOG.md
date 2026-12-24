@@ -7,6 +7,12 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- `OEISCompare[{n1, n2, ...}]`: the sequences that contain these terms, one
+  after the other, with the `n` at which they start and whether they are
+  equal or differ in the signs, which the search of OEIS ignores. It also
+  finds a sequence when it is given more terms than its entry has.
+  `OEISCompare[{n1, n2, ...}, id]` compares them only with `id`, also with its
+  b-file. Option: `MaxResults` (10, up to 100).
 - `OEISVerify[id, f]`: compares `f[n]` with the published terms, those of the
   b-file, and returns the terms that differ and, if `n` is off by one or two,
   the shift. `OEISVerify[id]` checks the definition `id[n_] := ...` of the

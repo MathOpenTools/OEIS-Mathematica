@@ -1,0 +1,104 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 11.2' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       158,          7]
+NotebookDataLength[      3692,         95]
+NotebookOptionsPosition[      2239,         68]
+NotebookOutlinePosition[      2580,         83]
+CellTagsIndexPosition[      2537,         80]
+WindowTitle->OEISCompare
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell["OEISCompare", "ObjectName"],
+
+Cell["\<\
+OEISCompare[{n1, n2, ...}] gives the OEIS sequences that contain these terms, \
+one after the other. \"Match\" is \"Exact\" or, if only the signs differ, \
+\"Signs\"; \"Index\" is the n at which they start, and \"Terms\" how many \
+were compared, fewer than given if the entry ends before. OEISCompare[{n1, \
+n2, ...}, id] compares them only with id, also with its b-file. MaxResults is \
+how many results of the OEIS search are looked at, up to 100.\
+\>", "Usage"],
+
+Cell["Options", "Subsubsection"],
+
+Cell["MaxResults -> 10", "Text"],
+
+Cell[CellGroupData[{
+
+Cell["Basic Examples", "ExampleSection"],
+
+Cell["OEISCompare[{1, -1, 2, -3, 5, -8, 13}][[1 ;; 2]]", "Input"],
+
+Cell["\<\
+{<|\"ID\" -> \"A039834\", \"Description\" -> \"a(n+2) = -a(n+1) + a(n) \
+(signed Fibonacci numbers) with a(-2) = a(-1) = 1; or Fibonacci numbers \
+(A000045) extended to negative indices.\", \"Match\" -> \"Exact\", \"Index\" \
+-> 1, \"Terms\" -> 7|>, <|\"ID\" -> \"A000045\", \"Description\" -> \
+\"Fibonacci numbers: F(n) = F(n-1) + F(n-2) with F(0) = 0 and F(1) = 1.\", \
+\"Match\" -> \"Signs\", \"Index\" -> 1, \"Terms\" -> 7|>}\
+\>", "Output"],
+
+Cell["OEISCompare[Prime[Range[5000, 5010]], \"A000040\"]", "Input"],
+
+Cell["\<\
+<|\"ID\" -> \"A000040\", \"Description\" -> \"The prime numbers.\", \"Match\" \
+-> \"Exact\", \"Index\" -> 5000, \"Terms\" -> 11|>\
+\>", "Output"],
+
+Cell["OEISCompare[{31, 41, 59, 26}, \"A000045\"][\"Match\"]", "Input"],
+
+Cell["None", "Output"]
+}, Open  ]],
+
+Cell["See Also", "SeeAlsoSection"],
+
+Cell["OEISSearch  \[FilledSmallSquare]  OEISVerify  \[FilledSmallSquare]  \
+OEISRelated", "SeeAlso"]
+},
+WindowTitle->"OEISCompare",
+TaggingRules->Association["Paclet" -> "OEIS"],
+FrontEndVersion->"11.2 for Linux x86 (64-bit) (September 10, 2017)",
+StyleDefinitions->"Reference.nb"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[583, 21, 33, 0, 70, "ObjectName",ExpressionUUID->"2d6f261e-90f8-45e8-87e1-01d8040b3608"],
+Cell[619, 23, 475, 7, 70, "Usage",ExpressionUUID->"edd48f98-7596-42a4-93f1-58be499fda31"],
+Cell[1097, 32, 32, 0, 70, "Subsubsection",ExpressionUUID->"8c482e2c-eda8-45e5-9a9a-842a79b2d933"],
+Cell[1132, 34, 32, 0, 70, "Text",ExpressionUUID->"b38624a8-70c2-4645-bdb2-4168f48e78e1"],
+Cell[CellGroupData[{
+Cell[1189, 38, 40, 0, 70, "ExampleSection",ExpressionUUID->"c9541ceb-920e-45ee-9819-ee1afedba9f8"],
+Cell[1232, 40, 65, 0, 70, "Input",ExpressionUUID->"6e4c4999-65df-44fa-8668-0399d098a926"],
+Cell[1300, 42, 456, 7, 70, "Output",ExpressionUUID->"2401e7da-008e-468e-be33-f292d39e059b"],
+Cell[1759, 51, 67, 0, 70, "Input",ExpressionUUID->"fd544475-01dd-4106-b974-d3bf6812e528"],
+Cell[1829, 53, 156, 3, 70, "Output",ExpressionUUID->"8874ccd3-8a6f-4e57-a26d-4c4694c3d58d"],
+Cell[1988, 58, 70, 0, 70, "Input",ExpressionUUID->"b207f627-f96f-499c-b624-f470e4b08b1f"],
+Cell[2061, 60, 22, 0, 70, "Output",ExpressionUUID->"51e22509-8993-49c9-ac8a-05a5f1c0dff8"]
+}, Open  ]],
+Cell[2098, 63, 34, 0, 70, "SeeAlsoSection",ExpressionUUID->"734a7b68-ed5c-4a5c-9408-7fd20394709a"],
+Cell[2135, 65, 100, 1, 70, "SeeAlso",ExpressionUUID->"cd401ed3-d673-4eb1-9ce8-4e874db42436"]
+}
+]
+*)
+
+(* End of internal cache information *)

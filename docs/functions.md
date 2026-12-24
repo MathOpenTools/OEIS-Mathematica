@@ -16,6 +16,7 @@ which has runnable, real examples. For a guided walkthrough, see the
 | [`OEISCitation`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISCitation.nb) | `OEISCitation[id, format]` | A citation string for `id` in `"BibTeX"` or `"Wiki"` format, without writing to a file. `OEISExport`'s `.bib`/`.wiki` output is built from this. |
 | [`OEISClearStore`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISClearStore.nb) | `OEISClearStore[]` / `OEISClearStore[id]` | Deletes the files of the store, or only those of `id` (or of a list of IDs), and returns how many. Other files of the directory are not touched. |
 | [`OEISCode`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISCode.nb) | `OEISCode[id]` | Returns the Mathematica program OEIS lists for `id`, as a string, without running it. `Define -> True` runs that third-party, community-submitted code (printing it first; `Output -> False` skips that) and defines it under the name `id`, so it can be reused directly. Options: `Define`, `Output`. |
+| [`OEISCompare`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISCompare.nb) | `OEISCompare[{n1,n2,...}]` / `OEISCompare[{n1,n2,...}, id]` | The sequences that contain these terms, one after the other, as Associations: `"ID"`, `"Description"`, `"Match"` (`"Exact"`, or `"Signs"` if only the signs differ), `"Index"` (the `n` at which they start) and `"Terms"` (how many were compared). With `id`, compares them only with that sequence, also with its b-file. Option: `MaxResults`, how many results of the search are looked at (10, up to 100). |
 | [`OEISData`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISData.nb) | `OEISData[id]` | The full entry for `id` as an Association (`"ID"`, `"Description"`, `"Author"`, `"Date"`, `"Offset"`, `"Data"`, `"Formula"`) -- e.g. for `Dataset[OEISData[id]]`. Thin wrapper around `OEISImport[id, "Entry"]`. |
 | [`OEISExport`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISExport.nb) | `OEISExport[id, filename]` | Exports sequence data or citation info, format chosen from `filename`'s extension: `.m`/`.gp`, `.txt`/`.csv`/`.tsv`/`.dat`, image formats, `.bib`, `.html`, `.wiki`. |
 | [`OEISFunction`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/Documentation/English/ReferencePages/Symbols/OEISFunction.nb) | `OEISFunction[id, opts]` | Materializes `id[n]` in the current session, preloaded from OEIS, and adds a usage message from the sequence description. Options: `AddHelp`, `bFile`, `Output`. |
@@ -36,7 +37,7 @@ which has runnable, real examples. For a guided walkthrough, see the
 
 ## Option symbols
 
-`AddHelp`, `bFile`, `Define`, `MaxAge`, `MaxTerms`, `Output`, `TimeLimit`, `URL` are the option names used above;
+`AddHelp`, `bFile`, `Define`, `MaxAge`, `MaxResults`, `MaxTerms`, `Output`, `TimeLimit`, `URL` are the option names used above;
 `URLType` is declared but not currently used by any function.
 
 ## By task
@@ -44,7 +45,7 @@ which has runnable, real examples. For a guided walkthrough, see the
 - **Look up / validate:** `OEISValidateIDQ`, `OEISURL`, `OEISServerURL`, `OEISTotalNumberOfSequences`
 - **Retrieve data:** `OEISImport`, `OEISFunction`, `OEISData`, `OEISCode`, `OEISUpdateStore`
 - **Keep a copy on disk:** `OEISUseStore`, `OEISStoreInfo`, `OEISClearStore`
-- **Search and discover:** `OEISSearch`, `OEISRelated`, `OEISGraph`, `OEISRandom`
+- **Search and discover:** `OEISSearch`, `OEISCompare`, `OEISRelated`, `OEISGraph`, `OEISRandom`
 - **Check a definition:** `OEISVerify`
 - **Structured objects:** `OEISSequence`
 - **Write files:** `OEISExport`, `OEISbFile`

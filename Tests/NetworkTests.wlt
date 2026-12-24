@@ -332,3 +332,17 @@ VerificationTest[
     True, -1},
   TestID -> "OEISVerify-published"
 ]
+
+VerificationTest[
+  {
+    {#["ID"], #["Match"], #["Index"]} & /@
+      Take[OEISCompare[{1, -1, 2, -3, 5, -8, 13}], 2],
+    First[OEISCompare[Fibonacci[Range[0, 59]]]][[{"ID", "Terms"}]],
+    OEISCompare[Prime[Range[5000, 5010]], "A000040"][[
+      {"Match", "Index", "Terms"}]]
+  },
+  {{{"A039834", "Exact", 1}, {"A000045", "Signs", 1}},
+    <|"ID" -> "A000045", "Terms" -> 41|>,
+    <|"Match" -> "Exact", "Index" -> 5000, "Terms" -> 11|>},
+  TestID -> "OEISCompare-published"
+]

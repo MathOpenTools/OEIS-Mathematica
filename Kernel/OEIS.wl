@@ -115,6 +115,14 @@ OEISCode::usage =
   "OEISCode[ID, Define -> True] runs it and defines it in the " <>
   "current session under the name ID, so it can be reused directly. " <>
   "It is third-party, community-submitted code: read it first.";
+OEISCompare::usage =
+  "OEISCompare[{n1, n2, ...}] gives the OEIS sequences that contain " <>
+  "these terms, one after the other: \"Match\" is \"Exact\" or, if " <>
+  "only the signs differ, \"Signs\", and \"Index\" the n at which they " <>
+  "start.\n" <>
+  "OEISCompare[{n1, n2, ...}, ID] compares them only with ID, also " <>
+  "with its b-file. MaxResults -> n sets how many results of the " <>
+  "OEIS search are looked at (10, up to 100).";
 OEISVerify::usage =
   "OEISVerify[ID, f] compares f[n] with the published terms of ID, " <>
   "from its b-file, and returns an Association with the result.\n" <>
@@ -129,6 +137,7 @@ AddHelp::usage = "AddHelp";
 Output::usage = "Output";
 Define::usage = "Define";
 MaxAge::usage = "MaxAge";
+MaxResults::usage = "MaxResults";
 MaxTerms::usage = "MaxTerms";
 TimeLimit::usage = "TimeLimit";
 
@@ -148,6 +157,14 @@ OEIS::nostore =
   "There is no store in use: OEISUseStore[] starts one.";
 OEIS::storedir = "The directory `1` cannot be used for the store.";
 OEIS::maxage = "MaxAge -> `1` should be a number of days, or Infinity.";
+OEIS::fewterms =
+  "With only `1` terms, many sequences match by chance: at least 4 " <>
+  "are needed for a useful answer.";
+OEIS::maxresults =
+  "MaxResults -> `1` should be an integer from 1 to 100.";
+OEIS::partial =
+  "OEIS did not answer after the first `1` results: the list may be " <>
+  "incomplete.";
 OEIS::nodef =
   "There is no function `1`[n] to verify: define it, or give one as " <>
   "the second argument.";
@@ -181,7 +198,8 @@ ClearAll[
   OEISDownload, OEISFetchFile, OEISFetchFileViaCurl, OEISReadFile,
   OEISStoreFile, OEISPendingFile, OEISKeepFile, OEISDropFile,
   OEISStoredQ, OEISStoreFiles, OEISFromStore, OEISForget,
-  OEISLocalFunction, OEISFindShift
+  OEISLocalFunction, OEISFindShift, OEISSearchHead, OEISSearchPages,
+  OEISMatchTerms, OEISMatchAt
 ];
 
 (* Build the official OEIS search URL for an arbitrary query string, e.g.
@@ -1232,6 +1250,105 @@ OEISbFile[ID_?OEISValidateIDQ, VMax_Integer, filename___] := Module[
     mybfile, ToString[#[[1]]] <> " " <> ToString[#[[2]]] <> "\n"
   ] & /@ mydata;
   Close[mybfile]
+];
+
+Options[OEISCompare] = {MaxResults -> 10};
+
+(* The search of OEIS ignores the signs and finds nothing when it is
+   given more terms than the entry has. So it is asked for the first
+   terms only, and every result is then compared here with all of them. *)
+OEISCompare[terms : {__Integer}, OptionsPattern[]] := Module[
+  {max = OptionValue[MaxResults], entries, matches},
+  If[!(IntegerQ[max] && 1 <= max <= 100),
+    Message[OEIS::maxresults, max]; Return[$Failed]
+  ];
+  If[Length[terms] < 4, Message[OEIS::fewterms, Length[terms]]];
+  entries = OEISSearchPages[
+    StringRiffle[ToString /@ OEISSearchHead[terms], ","], max
+  ];
+  If[entries === $Failed, Return[$Failed]];
+  matches = DeleteCases[
+    OEISMatchTerms[terms, #["Data"], #] & /@ entries,
+    KeyValuePattern["Match" -> None]
+  ];
+  (* the exact ones first, each group in the order of OEIS *)
+  Join[
+    Select[matches, #["Match"] === "Exact" &],
+    Select[matches, #["Match"] === "Signs" &]
+  ]
+];
+
+OEISCompare[terms : {__Integer}, ID_String?OEISValidateIDQ] := Module[
+  {entry, pairs, result},
+  entry = OEISImport[ID, "Entry"];
+  If[entry === $Failed, Return[$Failed]];
+  If[Length[terms] < 4, Message[OEIS::fewterms, Length[terms]]];
+  pairs = Quiet[OEISImport[ID, "bFile"]];
+  If[!MatchQ[pairs, {__List}], pairs = entry["Data"]];
+  OEISMatchTerms[terms, pairs, entry]
+];
+
+(* The first terms, up to about 100 characters: enough to identify a
+   sequence, and fewer than the 260 or so that an entry has. *)
+OEISSearchHead[terms_List] := Take[terms, Max[1, LengthWhile[
+  Accumulate[StringLength[ToString[#]] + 1 & /@ terms], # <= 100 &
+]]];
+
+(* Up to max results of a search, 10 by 10, one request at a time and
+   with a pause. $Failed if the first request fails. *)
+OEISSearchPages[query_String, max_Integer] := Module[
+  {entries = {}, page, start = 0},
+  While[start < max,
+    If[start > 0, Pause[1]];
+    page = If[start === 0,
+      OEISSearchQuery[query],
+      Quiet[OEISSearchQuery[query <> "&start=" <> ToString[start]]]
+    ];
+    If[page === $Failed,
+      If[start === 0, Return[$Failed, Module]];
+      Message[OEIS::partial, start]; Break[]
+    ];
+    entries = Join[entries, page];
+    If[Length[page] < 10, Break[]];
+    start += 10
+  ];
+  Take[entries, UpTo[max]]
+];
+
+(* How the terms match the {n, a(n)} pairs of an entry *)
+OEISMatchTerms[terms_List, pairs_, entry_] := Module[
+  {values, match = None, at = None},
+  If[MatchQ[pairs, {__List}],
+    values = pairs[[All, 2]];
+    at = OEISMatchAt[terms, values];
+    If[at =!= None,
+      match = "Exact",
+      at = OEISMatchAt[Abs[terms], Abs[values]];
+      If[at =!= None, match = "Signs"]
+    ]
+  ];
+  <|
+    "ID" -> entry["ID"],
+    "Description" -> entry["Description"],
+    "Match" -> match,
+    "Index" -> If[at === None, None, pairs[[at, 1]]],
+    "Terms" -> If[at === None, 0,
+      Min[Length[terms], Length[pairs] - at + 1]
+    ]
+  |>
+];
+
+(* First position at which all the terms are, or None. If what OEIS has
+   ends before the terms do, those it has must agree, and be at least
+   the ones that were searched for. *)
+OEISMatchAt[terms_List, values_List] := Module[{starts},
+  starts = SequencePosition[values, OEISSearchHead[terms]][[All, 1]];
+  SelectFirst[starts,
+    Function[at, With[{n = Min[Length[terms], Length[values] - at + 1]},
+      Take[terms, n] === values[[at ;; at + n - 1]]
+    ]],
+    None
+  ]
 ];
 
 Options[OEISVerify] = {MaxTerms -> 1000, TimeLimit -> 30};

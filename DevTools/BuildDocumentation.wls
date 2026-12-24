@@ -151,6 +151,18 @@ MakeReferencePage[
 ];
 
 MakeReferencePage[
+  "OEISCompare",
+  "OEISCompare[{n1, n2, ...}] gives the OEIS sequences that contain these terms, one after the other. \"Match\" is \"Exact\" or, if only the signs differ, \"Signs\"; \"Index\" is the n at which they start, and \"Terms\" how many were compared, fewer than given if the entry ends before. OEISCompare[{n1, n2, ...}, id] compares them only with id, also with its b-file. MaxResults is how many results of the OEIS search are looked at, up to 100.",
+  {{"MaxResults", "10"}},
+  {
+    "OEISCompare[{1, -1, 2, -3, 5, -8, 13}][[1 ;; 2]]",
+    "OEISCompare[Prime[Range[5000, 5010]], \"A000040\"]",
+    "OEISCompare[{31, 41, 59, 26}, \"A000045\"][\"Match\"]"
+  },
+  {"OEISSearch", "OEISVerify", "OEISRelated"}
+];
+
+MakeReferencePage[
   "OEISVerify",
   "OEISVerify[id, f] compares f[n] with the published terms of id, from its b-file, and returns an Association with the result. \"Failures\" has the first 10 terms that differ, as {n, f[n], a(n)}; \"Shift\" -> k says that f[n + k] would be right; \"Stopped\" is the n at which the time ran out. OEISVerify[id] checks the definition id[n_] := ... of the session. \"Verified\" -> True means that the terms compared agree, not that the formula is proved.",
   {{"MaxTerms", "1000"}, {"TimeLimit", "30"}},
@@ -159,7 +171,7 @@ MakeReferencePage[
     "OEISVerify[\"A000040\", Prime[# + 1] &, MaxTerms -> 20]",
     "A000290[n_] := n^2; OEISVerify[\"A000290\", MaxTerms -> All][\"Verified\"]"
   },
-  {"OEISFunction", "OEISCode", "OEISbFile"}
+  {"OEISCompare", "OEISFunction", "OEISCode", "OEISbFile"}
 ];
 
 MakeReferencePage[
@@ -334,6 +346,7 @@ guideNb = Notebook[
 
     Cell["Search and discover", "GuideFunctionsSubsection"],
     GuideEntry["OEISSearch", "search OEIS by free text or by a sequence of numbers"],
+    GuideEntry["OEISCompare", "which sequences contain some terms, from which n and with which signs"],
     GuideEntry["OEISRelated", "the sequences OEIS cross-references from an entry"],
     GuideEntry["OEISGraph", "a Graph of a sequence and the sequences it cross-references"],
     GuideEntry["OEISRandom", "the Entry Association for a randomly chosen sequence"],

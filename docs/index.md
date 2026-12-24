@@ -195,7 +195,28 @@ First[OEISSearch[{1, 1, 2, 3, 5, 8, 13}]]["ID"]
 (* "A000045" *)
 ```
 
-## 13. Related sequences and citations without a file
+## 13. Identify a sequence from its terms
+
+`OEISSearch` says which entries OEIS finds, but not why, and the search of OEIS ignores the signs. `OEISCompare` checks every result term by term:
+
+```wl
+OEISCompare[{1, -1, 2, -3, 5, -8, 13}][[1 ;; 2, {"ID", "Match", "Index"}]]
+(* {<|"ID" -> "A039834", "Match" -> "Exact", "Index" -> 1|>,
+    <|"ID" -> "A000045", "Match" -> "Signs", "Index" -> 1|>} *)
+```
+
+`"Match"` is `"Exact"`, or `"Signs"` if only the signs differ; the results that do not have the terms one after the other are left out. `"Index"` is the `n` at which they start, and `"Terms"` how many were compared: fewer than you gave if the entry ends before.
+
+With an ID, it compares only with that sequence, and looks in its b-file too:
+
+```wl
+OEISCompare[Prime[Range[5000, 5010]], "A000040"]["Index"]
+(* 5000 *)
+```
+
+It looks at the first 10 results of the search; `MaxResults -> 50` looks at more, with one request, and a pause, for every 10.
+
+## 14. Related sequences and citations without a file
 
 `OEISRelated` parses the IDs OEIS cross-references from an entry's `"xref"` field (its "Cf. A000032, ..." comments):
 
@@ -213,7 +234,7 @@ OEISCitation["A000045", "Wiki"]
 ```
 {% endraw %}
 
-## 14. Structured data
+## 15. Structured data
 
 `OEISData[id]` is a thin wrapper around `OEISImport[id, "Entry"]` -- the whole entry as one Association, e.g. for `Dataset[OEISData[id]]`:
 
@@ -222,7 +243,7 @@ Keys[OEISData["A000045"]]
 (* {"ID", "Description", "Author", "Date", "Offset", "Data", "Formula"} *)
 ```
 
-## 15. The OEISSequence object
+## 16. The OEISSequence object
 
 `OEISSequence[id]` is a lazy object wrapping one ID: nothing is fetched until a property is actually accessed.
 
@@ -241,7 +262,7 @@ seq["Keywords"]
 
 Other properties: `"Data"`, `"Plot"`, `"Description"`, `"Author"`, `"Date"`, `"Offset"`, `"Formula"`, `"References"` (literature references -- distinct from `"Related"`), `"Related"`, `"Graph"`, `"Citation"`, `"URL"`, `"Entry"`.
 
-## 16. Graph of related sequences
+## 17. Graph of related sequences
 
 `OEISGraph[id]` returns a `Graph` of `id` and the sequences `OEISRelated` finds for it, star-shaped around `id` -- built from the one fetch `OEISRelated` already makes, no extra network calls per related sequence:
 
@@ -251,7 +272,7 @@ g = OEISGraph["A000045"];
 (* {90, 89} *)
 ```
 
-## 17. A random sequence
+## 18. A random sequence
 
 OEIS has no dedicated random-sequence endpoint, so `OEISRandom[]` picks a random A-number and retries on a miss (a withdrawn/merged/not-yet-assigned number), returning the Entry Association for whatever it lands on:
 
@@ -281,6 +302,7 @@ If `Import`/`URLFetch` fail with `curlLink_initialize was not loaded` or `OEIS::
 | `OEISExport` | Export to `.m`, `.txt`/`.csv`/`.tsv`, `.bib`, `.html`, `.wiki`, images |
 | `OEISbFile` | Write a b-file for a given ID up to a maximum index |
 | `OEISSearch` | Search by free text or by a sequence of numbers |
+| `OEISCompare` | Which sequences contain these terms, and from which `n` |
 | `OEISRelated` | IDs OEIS cross-references from an entry |
 | `OEISGraph` | A `Graph` of a sequence and its cross-references |
 | `OEISRandom` | The Entry Association for a randomly chosen sequence |

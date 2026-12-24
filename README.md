@@ -30,6 +30,8 @@ dates and export data in several formats such as BibTeX, HTML or plain text.
   (`OEISUseStore`)
 - Retrieves the Mathematica program that OEIS lists (`OEISCode`), without
   running it unless asked
+- Identifies a sequence from its terms, with its shift and signs
+  (`OEISCompare`)
 - Compares your own definition with the published terms (`OEISVerify`)
 - `OEISbFile` uses a locally defined `id[n_] := ...` to compute b-file terms
   beyond what OEIS has published, as documented on the [OEIS wiki page](https://oeis.org/wiki/User:Enrique_P%C3%A9rez_Herrero/OEIS_Package)
@@ -86,7 +88,7 @@ mathics -f OEIS.m   # or Get["/path/to/OEIS-Mathematica/OEIS.m"] interactively
 **Does not work:** everything that needs live OEIS data -- `OEISImport`,
 `OEISFunction`, `OEISExport`, `OEISbFile`, `OEISData`, `OEISSearch`,
 `OEISRelated`, `OEISGraph`, `OEISRandom`, `OEISCode`, `OEISUpdateStore`,
-`OEISSequence`, `OEISVerify`, and `OEISCitation`/`Dataset`-style use built on top of any of these.
+`OEISSequence`, `OEISVerify`, `OEISCompare`, and `OEISCitation`/`Dataset`-style use built on top of any of these.
 Mathics3's `Import` doesn't fetch live URLs
 (`Import["https://...", "RawJSON"]` returns `$Failed`), and `RunProcess` -- the `curl` fallback
 `OEIS.m` uses when Mathematica's own HTTP client is broken -- isn't
@@ -161,6 +163,7 @@ OEISImport["A000045", "Description"]
 - OEISbFile
 - OEISData
 - OEISSearch
+- OEISCompare
 - OEISRelated
 - OEISCitation
 - OEISGraph
