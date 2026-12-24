@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- `Makefile` with the common tasks (`make help`): `lint`, `test` (offline),
+  `test-all`, `build`, `version`…
 - `Handbook/`: the Quarto sources of the OEIS.m Handbook (book and PDF;
   `quarto render` in `Handbook/`), now versioned with the package; the cover
   art is `Assets/OEIS-Handbook-cover-art.png`.
