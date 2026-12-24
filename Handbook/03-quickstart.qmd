@@ -21,6 +21,7 @@ OEISImport["A000045", "Description"]
 - `OEISImport`, `OEISFunction`, `OEISData`, `OEISCode`, `OEISUpdateStore` — retrieve data
 - `OEISUseStore`, `OEISStoreInfo`, `OEISClearStore` — keep a copy on disk
 - `OEISSearch`, `OEISRelated`, `OEISGraph`, `OEISRandom` — search and discover
+- `OEISVerify` — compare your definition with the published terms
 - `OEISSequence` — a lazy object wrapping one ID
 - `OEISExport`, `OEISbFile`, `OEISCitation` — write files and citations
 

@@ -453,3 +453,105 @@ VerificationTest[
   ConstantArray[$Failed, 7],
   TestID -> "OEISParsebFile-malformed"
 ]
+
+(* OEISVerify against a b-file already in memory, without the network:
+   as "A000001", the Fibonacci numbers from n = 0 to 20 *)
+SetAttributes[verifyTest, HoldAll];
+verifyTest[code_] := Block[{
+    A000001, OEIS`Private`OEISLoadedValues = <||>,
+    OEIS`Private`OEISRequest,
+    OEIS`Private`OEISbFileMemory = <|
+      "A000001" -> Table[{n, Fibonacci[n]}, {n, 0, 20}]
+    |>
+  },
+  OEIS`Private`OEISRequest["A000001"] = <|"name" -> "Test"|>;
+  code
+];
+
+VerificationTest[
+  verifyTest[OEISVerify["A000001", Fibonacci]],
+  <|"ID" -> "A000001", "Verified" -> True, "Checked" -> 21,
+    "Range" -> {0, 20}, "FailureCount" -> 0, "Failures" -> {},
+    "Stopped" -> None|>,
+  TestID -> "OEISVerify-correct"
+]
+
+VerificationTest[
+  verifyTest[
+    OEISVerify["A000001", If[# == 7, 14, Fibonacci[#]] &][[
+      {"Verified", "FailureCount", "Failures"}]]
+  ],
+  <|"Verified" -> False, "FailureCount" -> 1,
+    "Failures" -> {{7, 14, 13}}|>,
+  TestID -> "OEISVerify-one-failure"
+]
+
+VerificationTest[
+  verifyTest[
+    {#["Shift"], Length[#["Failures"]], #["FailureCount"]} & /@ {
+      OEISVerify["A000001", Fibonacci[# - 1] &],
+      OEISVerify["A000001", Fibonacci[# + 2] &],
+      OEISVerify["A000001", N[Fibonacci[#]] &]
+    }
+  ],
+  {{1, 10, 20}, {-2, 10, 21},
+    {Missing["KeyAbsent", "Shift"], 10, 21}},
+  TestID -> "OEISVerify-shift-and-inexact"
+]
+
+VerificationTest[
+  verifyTest[
+    OEISVerify["A000001", If[# == 5, Pause[60]; 5, Fibonacci[#]] &,
+      TimeLimit -> 0.5][[{"Verified", "Checked", "Range", "Stopped"}]]
+  ],
+  <|"Verified" -> False, "Checked" -> 5, "Range" -> {0, 4},
+    "Stopped" -> 5|>,
+  TestID -> "OEISVerify-time-limit"
+]
+
+VerificationTest[
+  verifyTest[{
+    OEISVerify["A000001", Fibonacci, MaxTerms -> 3]["Range"],
+    OEISVerify["A000001", Fibonacci, MaxTerms -> All]["Checked"],
+    OEISVerify["A000001", Fibonacci, MaxTerms -> 0],
+    OEISVerify["A000001", Fibonacci, TimeLimit -> "x"]
+  }],
+  {{0, 2}, 21, $Failed, $Failed},
+  {OEIS::maxterms, OEIS::timelimit},
+  TestID -> "OEISVerify-options"
+]
+
+VerificationTest[
+  verifyTest[{
+    OEISVerify["A000001"],
+    A000001 = {0, 1, 1}; OEISVerify["A000001"],
+    A000001 =.; A000001[0] = 0; A000001[1] = 1;
+    A000001[n_] := A000001[n] = A000001[n - 1] + A000001[n - 2];
+    OEISVerify["A000001", MaxTerms -> 10]["Verified"],
+    OEISVerify["A000001"]["Verified"],
+    OEISVerify["A000001", A000001]["Verified"]
+  }],
+  {$Failed, $Failed, True, True, True},
+  {OEIS::nodef, OEIS::nodef},
+  TestID -> "OEISVerify-session-definition"
+]
+
+(* never OEIS against itself: neither with only the loaded values nor
+   with a wrong definition hidden behind them *)
+VerificationTest[
+  verifyTest[
+    OEIS`Private`OEISRequest["A000001"] = <|"name" -> "Test"|>;
+    OEISFunction["A000001", AddHelp -> False, Output -> False];
+    {
+      OEISVerify["A000001"],
+      A000001[n_] := 7; OEISVerify["A000001", A000001],
+      Clear[A000001]; A000001[n_] := 7;
+      OEISVerify["A000001"]["Verified"],
+      Clear[A000001]; A000001 = Fibonacci;
+      OEISVerify["A000001"]["Verified"]
+    }
+  ],
+  {$Failed, $Failed, False, True},
+  {OEIS::loaded, OEIS::loaded},
+  TestID -> "OEISVerify-not-against-itself"
+]

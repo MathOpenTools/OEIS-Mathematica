@@ -131,7 +131,28 @@ Dataset[OEISStoreInfo[]]  (* what is stored *)
 
 The store is off until you ask for it, and has to be asked for in each session (or in your `init.m`). It keeps the files as OEIS publishes them, by default in `ApplicationData/OEIS` inside `$UserBaseDirectory`; `OEISUseStore["directory"]` uses another place. A copy older than 30 days is downloaded again (`MaxAge -> 7` changes the days); if OEIS does not answer, the old copy is used, with a message. `OEISUpdateStore["A000045"]` downloads a sequence again at once, and `OEISClearStore[]` deletes what is stored. Searches are not stored.
 
-## 10. Export data and citations
+## 10. Check your own definition
+
+`OEISVerify[id, f]` compares `f[n]` with the terms OEIS publishes in the b-file:
+
+```wl
+OEISVerify["A000045", Fibonacci]
+(* <|"ID" -> "A000045", "Verified" -> True, "Checked" -> 1000, "Range" -> {0, 999},
+     "FailureCount" -> 0, "Failures" -> {}, "Stopped" -> None|> *)
+```
+
+When it fails, `"Failures"` has the first ten as `{n, f[n], a(n)}`, and `"Shift" -> k` says that `f[n + k]` would be right, the usual slip with the offset:
+
+```wl
+OEISVerify["A000040", Prime[# + 1] &]["Shift"]
+(* -1 *)
+```
+
+Without a function, `OEISVerify["A000045"]` checks your own `A000045[n_] := ...`. It refuses the values that `OEISFunction` loaded, which would be OEIS compared with itself. Only integers count as right, so apply `Round` or `Simplify` to formulas that give anything else.
+
+It compares 1000 terms (`MaxTerms -> All` for every one) and stops after 30 seconds (`TimeLimit`); `"Stopped"` is then the `n` it did not finish. `"Verified" -> True` means that the terms compared agree, not that the formula is proved.
+
+## 11. Export data and citations
 
 `OEISExport` picks the output format from the file extension.
 
@@ -162,7 +183,7 @@ NOTE={Fibonacci numbers: F(n) = F(n-1) + F(n-2) with F(0) = 0 and F(1) = 1.}
 
 **HTML citation (`.html`) and MediaWiki citation (`.wiki`)** work the same way, and every `OEISExport`/`OEISImport` function accepts a list of IDs to batch-process several sequences at once.
 
-## 11. Search OEIS
+## 12. Search OEIS
 
 `OEISSearch[text]` searches by free text; `OEISSearch[{n1,n2,...}]` searches by a sequence of numbers. Both hit the same JSON endpoint `OEISImport` uses for ID lookup, just with a different query, and return up to 10 results (OEIS's default page size) as a list of Entry Associations:
 
@@ -174,7 +195,7 @@ First[OEISSearch[{1, 1, 2, 3, 5, 8, 13}]]["ID"]
 (* "A000045" *)
 ```
 
-## 12. Related sequences and citations without a file
+## 13. Related sequences and citations without a file
 
 `OEISRelated` parses the IDs OEIS cross-references from an entry's `"xref"` field (its "Cf. A000032, ..." comments):
 
@@ -192,7 +213,7 @@ OEISCitation["A000045", "Wiki"]
 ```
 {% endraw %}
 
-## 13. Structured data
+## 14. Structured data
 
 `OEISData[id]` is a thin wrapper around `OEISImport[id, "Entry"]` -- the whole entry as one Association, e.g. for `Dataset[OEISData[id]]`:
 
@@ -201,7 +222,7 @@ Keys[OEISData["A000045"]]
 (* {"ID", "Description", "Author", "Date", "Offset", "Data", "Formula"} *)
 ```
 
-## 14. The OEISSequence object
+## 15. The OEISSequence object
 
 `OEISSequence[id]` is a lazy object wrapping one ID: nothing is fetched until a property is actually accessed.
 
@@ -220,7 +241,7 @@ seq["Keywords"]
 
 Other properties: `"Data"`, `"Plot"`, `"Description"`, `"Author"`, `"Date"`, `"Offset"`, `"Formula"`, `"References"` (literature references -- distinct from `"Related"`), `"Related"`, `"Graph"`, `"Citation"`, `"URL"`, `"Entry"`.
 
-## 15. Graph of related sequences
+## 16. Graph of related sequences
 
 `OEISGraph[id]` returns a `Graph` of `id` and the sequences `OEISRelated` finds for it, star-shaped around `id` -- built from the one fetch `OEISRelated` already makes, no extra network calls per related sequence:
 
@@ -230,7 +251,7 @@ g = OEISGraph["A000045"];
 (* {90, 89} *)
 ```
 
-## 16. A random sequence
+## 17. A random sequence
 
 OEIS has no dedicated random-sequence endpoint, so `OEISRandom[]` picks a random A-number and retries on a miss (a withdrawn/merged/not-yet-assigned number), returning the Entry Association for whatever it lands on:
 
@@ -256,6 +277,7 @@ If `Import`/`URLFetch` fail with `curlLink_initialize was not loaded` or `OEIS::
 | `OEISURL` | Build a sequence or b-file URL |
 | `OEISFunction` | Materialize `ID[n]` in your session |
 | `OEISCode` | Retrieve OEIS's own Mathematica program and, with `Define -> True`, define it under `ID` |
+| `OEISVerify` | Compare a function with the published terms |
 | `OEISExport` | Export to `.m`, `.txt`/`.csv`/`.tsv`, `.bib`, `.html`, `.wiki`, images |
 | `OEISbFile` | Write a b-file for a given ID up to a maximum index |
 | `OEISSearch` | Search by free text or by a sequence of numbers |

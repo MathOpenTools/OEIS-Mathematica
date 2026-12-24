@@ -28,6 +28,7 @@ Every public symbol OEIS.m exports, alphabetically. Each links to its generated 
 | `OEISURL` | `OEISURL[id, opts]` | Builds a sequence URL, or its b-file URL with `bFile -> True`. Options: `URL`, `bFile`. |
 | `OEISUseStore` | `OEISUseStore[dir]` | Keeps on disk the entries and b-files downloaded from now on, and reads them from there, also in later sessions. Without `dir`, in the user directory of Mathematica; `OEISUseStore[None]` stops using it. Option: `MaxAge`, the days after which a copy is downloaded again (30). |
 | `OEISValidateIDQ` | `OEISValidateIDQ[id]` | Checks that id (or every id in a list) has the canonical OEIS shape, "A" followed by 6 digits. |
+| `OEISVerify` | `OEISVerify[id, f]` / `OEISVerify[id]` | Compares `f[n]` with the published terms of `id`, from its b-file, and returns an Association: `"Verified"`, `"Checked"`, `"Range"`, `"FailureCount"`, `"Failures"` (the first 10, as `{n, f[n], a(n)}`), `"Stopped"` and, if `n` is off by one or two, `"Shift"`. Without `f`, checks the definition `id[n_] := ...` of the session. Options: `MaxTerms` (1000, or `All`), `TimeLimit` (30 seconds). |
 
 ```{=latex}
 \normalsize
@@ -35,7 +36,7 @@ Every public symbol OEIS.m exports, alphabetically. Each links to its generated 
 
 ## Option symbols
 
-`AddHelp`, `bFile`, `Define`, `MaxAge`, `Output`, `URL` are the option names used above; `URLType` is declared but not currently used by any function.
+`AddHelp`, `bFile`, `Define`, `MaxAge`, `MaxTerms`, `Output`, `TimeLimit`, `URL` are the option names used above; `URLType` is declared but not currently used by any function.
 
 ## By task
 
@@ -45,6 +46,7 @@ Every public symbol OEIS.m exports, alphabetically. Each links to its generated 
   `OEISUpdateStore`
 - **Keep a copy on disk:** `OEISUseStore`, `OEISStoreInfo`, `OEISClearStore`
 - **Search and discover:** `OEISSearch`, `OEISRelated`, `OEISGraph`, `OEISRandom`
+- **Check a definition:** `OEISVerify`
 - **Structured objects:** `OEISSequence`
 - **Write files:** `OEISExport`, `OEISbFile`
 - **Citations:** `OEISCitation`, `OEISExport`

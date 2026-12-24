@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `OEISVerify[id, f]`: compares `f[n]` with the published terms, those of the
+  b-file, and returns the terms that differ and, if `n` is off by one or two,
+  the shift. `OEISVerify[id]` checks the definition `id[n_] := ...` of the
+  session, and refuses the values that `OEISFunction` loaded from OEIS.
+  Options: `MaxTerms` (1000) and `TimeLimit` (30 seconds).
+
 ## [3.2.0] - 2026-12-24
 
 ### Added

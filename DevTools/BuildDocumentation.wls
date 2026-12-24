@@ -151,6 +151,18 @@ MakeReferencePage[
 ];
 
 MakeReferencePage[
+  "OEISVerify",
+  "OEISVerify[id, f] compares f[n] with the published terms of id, from its b-file, and returns an Association with the result. \"Failures\" has the first 10 terms that differ, as {n, f[n], a(n)}; \"Shift\" -> k says that f[n + k] would be right; \"Stopped\" is the n at which the time ran out. OEISVerify[id] checks the definition id[n_] := ... of the session. \"Verified\" -> True means that the terms compared agree, not that the formula is proved.",
+  {{"MaxTerms", "1000"}, {"TimeLimit", "30"}},
+  {
+    "OEISVerify[\"A000045\", Fibonacci]",
+    "OEISVerify[\"A000040\", Prime[# + 1] &, MaxTerms -> 20]",
+    "A000290[n_] := n^2; OEISVerify[\"A000290\", MaxTerms -> All][\"Verified\"]"
+  },
+  {"OEISFunction", "OEISCode", "OEISbFile"}
+];
+
+MakeReferencePage[
   "OEISExport",
   "OEISExport[id,filename] exports OEIS content for id to filename, in a format chosen from the file extension: \".m\"/\".gp\" (usage message code), \".txt\"/\".csv\"/\".tsv\"/\".dat\" (data), image formats, \".bib\" (BibTeX citation), \".html\" and \".wiki\" (MediaWiki citation).",
   {},
@@ -309,6 +321,7 @@ guideNb = Notebook[
     GuideEntry["OEISFunction", "materialize id[n] in your session, preloaded from OEIS"],
     GuideEntry["OEISCode", "retrieve OEIS's own Mathematica program for id and, with Define -> True, define it under that name"],
     GuideEntry["OEISUpdateStore", "download a sequence again instead of using the copy of the session"],
+    GuideEntry["OEISVerify", "compare a function, or the definition of the session, with the published terms"],
 
     Cell["Keep a copy on disk", "GuideFunctionsSubsection"],
     GuideEntry["OEISUseStore", "keep the entries and b-files on disk, for later sessions"],

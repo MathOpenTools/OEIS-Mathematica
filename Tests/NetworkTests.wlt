@@ -320,3 +320,15 @@ VerificationTest[
   {10000, {10000, 104729}},
   TestID -> "OEISImport-bFile-published"
 ]
+
+VerificationTest[
+  {
+    OEISVerify["A000045", Fibonacci, MaxTerms -> All][[
+      {"Verified", "Checked", "Range"}]],
+    OEISVerify["A000040", Prime]["Verified"],
+    OEISVerify["A000040", Prime[# + 1] &]["Shift"]
+  },
+  {<|"Verified" -> True, "Checked" -> 2001, "Range" -> {0, 2000}|>,
+    True, -1},
+  TestID -> "OEISVerify-published"
+]

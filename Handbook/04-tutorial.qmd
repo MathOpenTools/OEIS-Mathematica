@@ -116,6 +116,27 @@ Dataset[OEISStoreInfo[]]  (* what is stored *)
 
 The store is off until you ask for it, and has to be asked for in each session (or in your `init.m`). It keeps the files as OEIS publishes them, by default in `ApplicationData/OEIS` inside `$UserBaseDirectory`; `OEISUseStore["directory"]` uses another place. A copy older than 30 days is downloaded again (`MaxAge -> 7` changes the days); if OEIS does not answer, the old copy is used, with a message. `OEISUpdateStore["A000045"]` downloads a sequence again at once, and `OEISClearStore[]` deletes what is stored. Searches are not stored.
 
+## Check your own definition
+
+`OEISVerify[id, f]` compares `f[n]` with the terms OEIS publishes in the b-file:
+
+```wl
+OEISVerify["A000045", Fibonacci]
+(* <|"ID" -> "A000045", "Verified" -> True, "Checked" -> 1000, "Range" -> {0, 999},
+     "FailureCount" -> 0, "Failures" -> {}, "Stopped" -> None|> *)
+```
+
+When it fails, `"Failures"` has the first ten as `{n, f[n], a(n)}`, and `"Shift" -> k` says that `f[n + k]` would be right, the usual slip with the offset:
+
+```wl
+OEISVerify["A000040", Prime[# + 1] &]["Shift"]
+(* -1 *)
+```
+
+Without a function, `OEISVerify["A000045"]` checks your own `A000045[n_] := ...`. It refuses the values that `OEISFunction` loaded, which would be OEIS compared with itself. Only integers count as right, so apply `Round` or `Simplify` to formulas that give anything else.
+
+It compares 1000 terms (`MaxTerms -> All` for every one) and stops after 30 seconds (`TimeLimit`); `"Stopped"` is then the `n` it did not finish. `"Verified" -> True` means that the terms compared agree, not that the formula is proved.
+
 ## Export data and citations
 
 `OEISExport` picks the output format from the file extension. Every `OEISExport`/`OEISImport` function also accepts a *list* of IDs to batch-process several sequences at once.

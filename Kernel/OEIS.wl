@@ -115,6 +115,12 @@ OEISCode::usage =
   "OEISCode[ID, Define -> True] runs it and defines it in the " <>
   "current session under the name ID, so it can be reused directly. " <>
   "It is third-party, community-submitted code: read it first.";
+OEISVerify::usage =
+  "OEISVerify[ID, f] compares f[n] with the published terms of ID, " <>
+  "from its b-file, and returns an Association with the result.\n" <>
+  "OEISVerify[ID] checks the definition ID[n_] := ... of the " <>
+  "session. MaxTerms -> n sets how many terms are compared (1000, or " <>
+  "All) and TimeLimit -> t the seconds allowed to compute them (30).";
 
 bFile::usage = "bFile";
 URL::usage = "URL";
@@ -123,6 +129,8 @@ AddHelp::usage = "AddHelp";
 Output::usage = "Output";
 Define::usage = "Define";
 MaxAge::usage = "MaxAge";
+MaxTerms::usage = "MaxTerms";
+TimeLimit::usage = "TimeLimit";
 
 OEIS::conopen = "Cannot connect to OEIS Server: `1`";
 OEIS::bFile = "Cannot read OEIS data from the official JSON API: `1`";
@@ -140,6 +148,16 @@ OEIS::nostore =
   "There is no store in use: OEISUseStore[] starts one.";
 OEIS::storedir = "The directory `1` cannot be used for the store.";
 OEIS::maxage = "MaxAge -> `1` should be a number of days, or Infinity.";
+OEIS::nodef =
+  "There is no function `1`[n] to verify: define it, or give one as " <>
+  "the second argument.";
+OEIS::loaded =
+  "`1` has the values that OEISFunction loaded from OEIS, so it would " <>
+  "be compared with itself: use ClearAll[`1`] and define it again, or " <>
+  "give a function as the second argument.";
+OEIS::maxterms = "MaxTerms -> `1` should be a positive integer, or All.";
+OEIS::timelimit =
+  "TimeLimit -> `1` should be a positive number of seconds, or Infinity.";
 
 Unprotect["`*"]; 
 Begin["`Private`"];
@@ -162,7 +180,8 @@ ClearAll[
   OEISRequest, OEISDownloadEntry, OEISDownloadbFile, OEISParsebFile,
   OEISDownload, OEISFetchFile, OEISFetchFileViaCurl, OEISReadFile,
   OEISStoreFile, OEISPendingFile, OEISKeepFile, OEISDropFile,
-  OEISStoredQ, OEISStoreFiles, OEISFromStore, OEISForget
+  OEISStoredQ, OEISStoreFiles, OEISFromStore, OEISForget,
+  OEISLocalFunction, OEISFindShift
 ];
 
 (* Build the official OEIS search URL for an arbitrary query string, e.g.
@@ -231,6 +250,10 @@ OEISParsebFile[text_] := Module[{lines, stream, pairs},
    session; a failed download is not kept. *)
 OEISEntryMemory = <||>;
 OEISbFileMemory = <||>;
+
+(* The values OEISFunction has given to each symbol, so that OEISVerify
+   does not compare OEIS with itself. *)
+OEISLoadedValues = <||>;
 
 (* Without IDs, forgets everything *)
 OEISForget[] := (OEISEntryMemory = <||>; OEISbFileMemory = <||>;);
@@ -939,6 +962,7 @@ OEISFunction[ID_?OEISValidateIDQ, OptionsPattern[OEISFunction]] := Module[
       dataloaded = bfileloaded
     ];
     idHeld /. Hold[sym_] :> Scan[(sym[#[[1]]] = #[[2]]) &, dataloaded];
+    OEISLoadedValues[ID] = dataloaded;
     If[outputQ,
       Print[ID, "(n): ", descriptionloaded];
       Print["Link-1: ", Hyperlink[OEISURL[ID]]];
@@ -1208,6 +1232,101 @@ OEISbFile[ID_?OEISValidateIDQ, VMax_Integer, filename___] := Module[
     mybfile, ToString[#[[1]]] <> " " <> ToString[#[[2]]] <> "\n"
   ] & /@ mydata;
   Close[mybfile]
+];
+
+Options[OEISVerify] = {MaxTerms -> 1000, TimeLimit -> 30};
+
+(* Compare a function with the published terms: those of the b-file or,
+   without one, those of the entry. A value that is not an integer is a
+   failure. The time limit is for the whole computation, not for each
+   term; what was compared before it ran out is still returned. *)
+OEISVerify[
+  ID_String?OEISValidateIDQ, f : Except[_Rule | _RuleDelayed] : Automatic,
+  OptionsPattern[]
+] := Module[
+  {maxTerms, limit, function, pairs, value, values = <||>, checked = 0,
+   failures, stopped, shift},
+  maxTerms = OptionValue[MaxTerms] /. Infinity -> All;
+  limit = OptionValue[TimeLimit];
+  If[maxTerms =!= All && !(IntegerQ[maxTerms] && maxTerms > 0),
+    Message[OEIS::maxterms, maxTerms]; Return[$Failed]
+  ];
+  If[limit =!= Infinity && !(TrueQ[limit > 0] && NumericQ[limit]),
+    Message[OEIS::timelimit, limit]; Return[$Failed]
+  ];
+  function = f;
+  If[f === Automatic || (Head[f] === Symbol && SymbolName[f] === ID),
+    function = OEISLocalFunction[ID];
+    If[function === $Failed, Return[$Failed]]
+  ];
+  pairs = Quiet[OEISImport[ID, "bFile"]];
+  If[!MatchQ[pairs, {__List}], pairs = OEISImport[ID, "Data"]];
+  If[!MatchQ[pairs, {__List}], Return[$Failed]];
+  If[maxTerms =!= All, pairs = Take[pairs, UpTo[maxTerms]]];
+  Quiet@TimeConstrained[
+    Do[
+      value = function[pair[[1]]];
+      values[pair[[1]]] = value;
+      checked++,
+      {pair, pairs}
+    ],
+    limit
+  ];
+  stopped = If[checked < Length[pairs], pairs[[checked + 1, 1]], None];
+  pairs = Take[pairs, checked];
+  failures = Select[pairs, values[#[[1]]] =!= #[[2]] &];
+  shift = If[failures === {}, None, OEISFindShift[pairs, values]];
+  Join[
+    <|
+      "ID" -> ID,
+      "Verified" -> (failures === {} && stopped === None),
+      "Checked" -> checked,
+      "Range" -> If[checked === 0, None, pairs[[{1, -1}, 1]]],
+      "FailureCount" -> Length[failures],
+      "Failures" -> (
+        {#[[1]], values[#[[1]]], #[[2]]} & /@ Take[failures, UpTo[10]]
+      ),
+      "Stopped" -> stopped
+    |>,
+    If[shift === None, <||>, <|"Shift" -> shift|>]
+  ]
+];
+
+(* The function named ID in the session, or $Failed with a message if
+   there is none or if it has the values loaded by OEISFunction. *)
+OEISLocalFunction[ID_String] := Module[{held, literals},
+  held = ToExpression[ID, InputForm, Hold];
+  If[
+    (held /. Hold[sym_] :> DownValues[sym]) === {} &&
+      ((held /. Hold[sym_] :> OwnValues[sym]) === {} ||
+        ListQ[ReleaseHold[held]]),
+    Message[OEIS::nodef, ID]; Return[$Failed]
+  ];
+  If[KeyExistsQ[OEISLoadedValues, ID],
+    literals = Cases[
+      held /. Hold[sym_] :> DownValues[sym],
+      (Verbatim[HoldPattern][_[n_Integer]] :> v_) :> {n, v}
+    ];
+    If[SubsetQ[literals, OEISLoadedValues[ID]],
+      Message[OEIS::loaded, ID]; Return[$Failed]
+    ];
+    (* cleared since then: whatever it has now is not from OEIS *)
+    OEISLoadedValues = KeyDrop[OEISLoadedValues, ID]
+  ];
+  ReleaseHold[held]
+];
+
+(* The k, up to 2 either way, with f[n + k] equal to every a(n) that can
+   be compared, at least 5; None if there is not one. *)
+OEISFindShift[pairs_List, values_Association] := Module[{comparable},
+  SelectFirst[{1, -1, 2, -2},
+    Function[k,
+      comparable = Select[pairs, KeyExistsQ[values, #[[1]] + k] &];
+      Length[comparable] >= 5 &&
+        AllTrue[comparable, values[#[[1]] + k] === #[[2]] &]
+    ],
+    None
+  ]
 ];
 
 (* A lazy object wrapping one OEIS ID: OEISSequence[ID] does no network
