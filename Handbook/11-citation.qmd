@@ -6,11 +6,11 @@ If you use this package in a project or publication, please cite it using the me
 Author: Enrique Pérez Herrero
 Title:  OEIS-Mathematica (OEIS.m)
 License: GPL-3.0
-DOI: 10.5281/zenodo.21539225
+DOI: 10.5281/zenodo.21516519
 Repository: https://github.com/MathOpenTools/OEIS-Mathematica
 ```
 
 ::: {.callout-note}
 ## DOI
-<https://doi.org/10.5281/zenodo.21539225> — archived via [Zenodo](https://zenodo.org/).
+<https://doi.org/10.5281/zenodo.21516519> — archived via [Zenodo](https://zenodo.org/).
 :::

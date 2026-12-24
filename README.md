@@ -219,7 +219,7 @@ GitHub web UI) after cutting the release.
 
 If you use this package in a project or publication, please cite it using the
 metadata in [CITATION.cff](CITATION.cff), which includes the archived
-[Zenodo](https://zenodo.org/) DOI: [10.5281/zenodo.21539225](https://doi.org/10.5281/zenodo.21539225).
+[Zenodo](https://zenodo.org/) DOI: [10.5281/zenodo.21516519](https://doi.org/10.5281/zenodo.21516519).
 
 ## Contributing
 

@@ -159,8 +159,8 @@ format:
           \node[draw=white!45, rounded corners=2.6mm, inner sep=2.6mm,
             text=white, font=\sffamily\bfseries\fontsize{7.5}{7.5}\selectfont,
             anchor=north west] (b5) at ($(b1.south west)+(0,-2mm)$)
-            {\href{https://doi.org/10.5281/zenodo.21539225}{\textcolor{white}%
-            {DOI 10.5281/zenodo.21539225}}};
+            {\href{https://doi.org/10.5281/zenodo.21516519}{\textcolor{white}%
+            {DOI 10.5281/zenodo.21516519}}};
           \node[anchor=center] at (105,115)
             {\includegraphics[width=88mm]%
             {../Assets/OEIS-Handbook-cover-art.png}};

@@ -8,4 +8,4 @@ This handbook is a practical, example-driven walkthrough. Every code example in 
 
 * **Repository:** [github.com/MathOpenTools/OEIS-Mathematica](https://github.com/MathOpenTools/OEIS-Mathematica)
 * **License:** GNU General Public License v3.0
-* **DOI:** [10.5281/zenodo.21539225](https://doi.org/10.5281/zenodo.21539225)
+* **DOI:** [10.5281/zenodo.21516519](https://doi.org/10.5281/zenodo.21516519)
