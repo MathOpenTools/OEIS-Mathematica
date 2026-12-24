@@ -4,9 +4,6 @@
 # The Makefile (managed by the template) includes it first, so any
 # *_CMD set here replaces the default for KIND=docs.
 
-# The author's common checks (YAML, Markdown…) only report: CI does
-# not run them.
-LINT_STRICT := 0
 # Needs wolframscript; CI runs the offline tests with Mathics3 instead.
 # REUSE 3.3: every file with its licence and copyright
 LINT_CMD    := uvx reuse lint -q

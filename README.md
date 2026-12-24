@@ -71,8 +71,8 @@ mathics -f OEIS.m   # or Get["/path/to/OEIS-Mathematica/OEIS.m"] interactively
 `OEISFunction`, `OEISExport`, `OEISbFile`, `OEISData`, `OEISSearch`,
 `OEISRelated`, `OEISGraph`, `OEISRandom`, `OEISCode`, `OEISSequence`,
 and `OEISCitation`/`Dataset`-style use built on top of any of these.
-Mathics3's `Import` doesn't fetch live URLs (`Import["https://...",
-"RawJSON"]` returns `$Failed`), and `RunProcess` -- the `curl` fallback
+Mathics3's `Import` doesn't fetch live URLs
+(`Import["https://...", "RawJSON"]` returns `$Failed`), and `RunProcess` -- the `curl` fallback
 `OEIS.m` uses when Mathematica's own HTTP client is broken -- isn't
 implemented at all, so there's no working path to the network. Each
 call fails cleanly with `$Failed`/`OEIS::conopen` rather than crashing,
