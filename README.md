@@ -10,7 +10,7 @@
 
 Multipurpose package for using OEIS data from Wolfram Language.
 
-This repository contains OEIS.m version 3.1.0, a streamlined package that uses
+This repository contains OEIS.m version 3.2.0, a streamlined package that uses
 the official OEIS JSON API instead of scraping HTML pages. It is designed to
 work on Wolfram Language 11, 13 and 14, and keeps the public functions of the
 earlier package while being shorter, faster and more robust to future site
@@ -22,7 +22,8 @@ dates and export data in several formats such as BibTeX, HTML or plain text.
 ## Features
 
 - Access to OEIS sequence metadata through the official JSON API
-- Compatible with Wolfram Language 11, 13 and 14 (paclet installation needs 12.1+)
+- Compatible with Wolfram Language 11, 13 and 14 (the paclet installs
+  from its URL on 12.1+, and from the downloaded file on 11.2)
 - Lightweight and easier to maintain than the previous HTML-based implementation
 - Support for common package operations such as validation, import and export
 - `OEISbFile` uses a locally defined `id[n_] := ...` to compute b-file terms
@@ -34,7 +35,17 @@ dates and export data in several formats such as BibTeX, HTML or plain text.
 **As a paclet** (recommended, WL 12.1+):
 
 ```wl
-PacletInstall["https://github.com/MathOpenTools/OEIS-Mathematica/releases/latest/download/OEIS-3.1.0.paclet"]
+PacletInstall["https://github.com/MathOpenTools/OEIS-Mathematica/releases/latest/download/OEIS-3.2.0.paclet"]
+Needs["OEIS`"]
+```
+
+On Wolfram Language 11.2, download the file from the
+[latest release](https://github.com/MathOpenTools/OEIS-Mathematica/releases/latest)
+and install it from disk:
+
+```wl
+Needs["PacletManager`"]
+PacletInstall["/path/to/OEIS-3.2.0.paclet"]
 Needs["OEIS`"]
 ```
 
@@ -186,8 +197,8 @@ captured timings and a chart (regenerate with
 wolframscript -file DevTools/BuildPaclet.wls
 ```
 
-Produces `build/OEIS-3.1.0.paclet`. Requires Wolfram Language 12.1+ (older
-engines don't understand the `PacletInfo.wl` association format). Attach the
+Produces `build/OEIS-3.2.0.paclet`, checks the layout of the archive, and works
+on Wolfram Language 11.2 or later. Attach the
 built archive to a GitHub Release manually with `gh release upload` (or the
 GitHub web UI) after cutting the release.
 

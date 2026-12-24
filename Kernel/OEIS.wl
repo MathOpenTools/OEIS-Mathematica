@@ -12,7 +12,7 @@
 (* :Summary:
     Lightweight access to OEIS sequence data through the official JSON API.
 *)
-(* :Package Version: 3.1.0 *)
+(* :Package Version: 3.2.0 *)
 (* :Mathematica Version: 11.0.0.0 *)
 (* :Links:
 The OEIS Foundation Inc:            https://oeisf.org/
@@ -32,6 +32,9 @@ OEIS:                               https://oeis.org/
       predefined ID[n_] is used to compute terms up to VMax, instead of
       truncating to whatever data OEIS already has published. See
       CHANGELOG.md for details.
+    V. 3.2.0 24 Dec 2026. Added OEISCode, OEISUpdateStore and an optional
+      store on disk (OEISUseStore, OEISStoreInfo, OEISClearStore). Data
+      from OEIS is never evaluated. See CHANGELOG.md for details.
 *)
 (* :Keywords:
     packages, sequence, OEIS

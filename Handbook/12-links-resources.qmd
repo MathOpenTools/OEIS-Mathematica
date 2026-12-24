@@ -17,4 +17,4 @@ Everything referenced in this handbook, in one place.
 
 : {tbl-colwidths="[32,68]"}
 
-*OEIS.m Handbook · built from OEIS-Mathematica v3.1.0 · [github.com/MathOpenTools/OEIS-Mathematica](https://github.com/MathOpenTools/OEIS-Mathematica)*
+*OEIS.m Handbook · built from OEIS-Mathematica v3.2.0 · [github.com/MathOpenTools/OEIS-Mathematica](https://github.com/MathOpenTools/OEIS-Mathematica)*

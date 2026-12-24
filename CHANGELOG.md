@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-24
+
 ### Added
 - `Makefile` with the common tasks (`make help`): `lint`, `test` (offline),
   `test-all`, `build`, `version`…
@@ -47,14 +49,21 @@ All notable changes to this project are documented here. The format follows
   (`Output -> False` to suppress).
 
 ### Fixed
+- The `.paclet` file has the layout that the paclet manager expects. The
+  one of 3.1.0 had its files at the top level, without the `OEIS-3.1.0/`
+  folder, so it was unpacked loose in the paclet repository and
+  ``Needs["OEIS`"]`` did not find it.
+- `DevTools/BuildPaclet.wls` works on Wolfram Language 11.2, checks the
+  layout of the archive, and writes in it a `PacletInfo.m`, which 11.2
+  can also install.
 - Reading a b-file is about four times faster (100,000 terms, from 5 to 1.2
   seconds).
 - b-files are downloaded once per session, like the entries, not every
   time they are asked for.
 - `OEISCitation` and the `.bib` and `.html` files of `OEISExport`: the
   authors are plain names, without the underscores, dates and credits
-  ("based on a communication from") of the OEIS field, and BibTeX gets them joined with `and`. Several authors ran
-  together, and a sequence without any gives `OEIS Foundation Inc.`
+  ("based on a communication from") of the OEIS field, and BibTeX gets
+  them joined with `and`. Several authors ran together, and a sequence without any gives `OEIS Foundation Inc.`
 - `OEISValidateIDQ`: checks the ID with a regular expression (`A` and six
   digits) instead of evaluating its digits with `ToExpression`.
 - Sequence terms and offsets are parsed as signed digit strings with

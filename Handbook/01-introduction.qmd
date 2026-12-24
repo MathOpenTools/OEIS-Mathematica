@@ -7,7 +7,7 @@ The package exposes utilities to retrieve sequence descriptions, values, authors
 ## What's inside
 
 - Access to OEIS sequence metadata through the **official JSON API** — no HTML scraping.
-- Compatible with **Wolfram Language 11, 13 and 14** (paclet installation needs 12.1+).
+- Compatible with **Wolfram Language 11, 13 and 14** (the paclet installs from its URL on 12.1+, and from the downloaded file on 11.2).
 - **One network fetch per sequence per session**, however many pieces of data you ask for: every lookup is routed through a single, session-memoized `OEISRequest`.
 - **Search** OEIS by free text or by a sequence of numbers, not just by ID.
 - A lazy **`OEISSequence`** object with `Plot`, `Values`, `Formula`, `Keywords` and more as properties.

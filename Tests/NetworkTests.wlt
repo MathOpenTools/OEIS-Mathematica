@@ -56,12 +56,12 @@ VerificationTest[
    the whole batch, not one per element. *)
 VerificationTest[
   Module[{id = "A000032", before, after},
-    before = Length[DownValues[OEIS`Private`OEISRequest]];
+    before = Length[OEIS`Private`OEISEntryMemory];
     OEISImport[id, "Description"];
     OEISImport[id, "Entry"];
     OEISImport[id, "Data"];
     OEISImport[id, "MaxData"];
-    after = Length[DownValues[OEIS`Private`OEISRequest]];
+    after = Length[OEIS`Private`OEISEntryMemory];
     after - before
   ],
   1,

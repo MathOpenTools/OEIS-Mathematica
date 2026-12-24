@@ -144,7 +144,7 @@ format:
               Language.};
           \node[draw=white!45, rounded corners=2.6mm, inner sep=2.6mm,
             text=white, font=\sffamily\bfseries\fontsize{7.5}{7.5}\selectfont,
-            anchor=north west] (b1) at (18,190) {Version 3.1.0};
+            anchor=north west] (b1) at (18,190) {Version 3.2.0};
           \node[draw=white!45, rounded corners=2.6mm, inner sep=2.6mm,
             text=white, font=\sffamily\bfseries\fontsize{7.5}{7.5}\selectfont,
             anchor=north west] (b2) at ($(b1.north east)+(2mm,0)$) {Wolfram

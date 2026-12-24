@@ -17,7 +17,10 @@ VERSION_CMD := sed -i 's/"Version" -> ".*"/"Version" -> "$(VERSION)"/' \
                PacletInfo.wl && \
                sed -i 's/\(:Package Version:\) [0-9.]*/\1 $(VERSION)/' \
                Kernel/OEIS.wl && \
-               sed -i 's/^version: .*/version: "$(VERSION)"/' CITATION.cff
+               sed -i 's/^version: .*/version: "$(VERSION)"/' CITATION.cff && \
+               sed -i 's/OEIS-[0-9.]*\.paclet/OEIS-$(VERSION).paclet/' \
+               README.md Handbook/02-installation.qmd \
+               Handbook/10-building-paclet.qmd
 
 .PHONY: test-all
 test-all: ## Run every test, also the ones that query the OEIS
