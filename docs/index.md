@@ -6,7 +6,7 @@ title: OEIS.m Tutorial
 
 A step-by-step walkthrough of [`OEIS.m`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/OEIS.m), the Wolfram Language package for working with [OEIS](https://oeis.org/) data. Every example on this page was run against the live OEIS JSON API with `wolframscript` — the printed output is real, not illustrative.
 
-The runnable version of this tutorial lives at [`test/OEISTutorial.wl`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/test/OEISTutorial.wl) and doubles as an integration test: run it yourself with
+A runnable script with most of these examples lives at [`test/OEISTutorial.wl`](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/test/OEISTutorial.wl) and doubles as an integration test: run it yourself with
 
 ```
 wolframscript -file test/OEISTutorial.wl
@@ -20,10 +20,10 @@ The original package page, with its own usage examples, is on the OEIS wiki: [Us
 Needs["OEIS`"]
 ```
 
-Place `OEIS.m` on your `$Path`, or `Get` it directly:
+This works once the paclet is [installed](https://github.com/MathOpenTools/OEIS-Mathematica#install). From a clone, `Get` the file directly:
 
 ```wl
-Get["/path/to/OEIS.m"]
+Get["/path/to/OEIS-Mathematica/OEIS.m"]
 ```
 
 ## 2. Validate an OEIS identifier
@@ -89,7 +89,7 @@ Link-2: https://oeis.org/b000045.txt
 Help Added: True
 Loaded data from bFile: True
 Loaded data from Sequence: False
-Data available: Table of n, A000045(n) for n=0..40
+Data available: Table of n, A000045(n) for n=0..2000
 ```
 
 ```wl
@@ -151,7 +151,7 @@ OEISExport["A000045", "A000045.bib"]
 ```
 ```bibtex
 @MISC{oeisA000045,
-AUTHOR={_N. J. A. Sloane_, 1964},
+AUTHOR={N. J. A. Sloane},
 TITLE={The {O}n-{L}ine {E}ncyclopedia of {I}nteger {S}equences},
 HOWPUBLISHED={\href{https://oeis.org/A000045}{A000045}},
 MONTH={Apr},

@@ -45,6 +45,3 @@ README.html
 # checkout into ~/.Mathematica/Applications) -- not part of the package.
 /install-local.sh
 
-# The Quarto handbook (source + rendered PDF) lives one level up, in
-# the project root next to this repo checkout -- not inside the repo.
-

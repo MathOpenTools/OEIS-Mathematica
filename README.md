@@ -25,7 +25,11 @@ dates and export data in several formats such as BibTeX, HTML or plain text.
 - Compatible with Wolfram Language 11, 13 and 14 (the paclet installs
   from its URL on 12.1+, and from the downloaded file on 11.2)
 - Lightweight and easier to maintain than the previous HTML-based implementation
-- Support for common package operations such as validation, import and export
+- Validation, import, search, cross-references, citations and export
+- Keeps what it downloads for the session and, if asked, on disk
+  (`OEISUseStore`)
+- Retrieves the Mathematica program that OEIS lists (`OEISCode`), without
+  running it unless asked
 - `OEISbFile` uses a locally defined `id[n_] := ...` to compute b-file terms
   beyond what OEIS has published, as documented on the [OEIS wiki page](https://oeis.org/wiki/User:Enrique_P%C3%A9rez_Herrero/OEIS_Package)
   for this package
@@ -49,7 +53,7 @@ PacletInstall["/path/to/OEIS-3.2.0.paclet"]
 Needs["OEIS`"]
 ```
 
-Or, working from a local clone without installing anything:
+Or, working from a local clone without installing anything (WL 12.1+):
 
 ```wl
 PacletDirectoryLoad["/path/to/OEIS-Mathematica"]
@@ -81,8 +85,7 @@ mathics -f OEIS.m   # or Get["/path/to/OEIS-Mathematica/OEIS.m"] interactively
 **Does not work:** everything that needs live OEIS data -- `OEISImport`,
 `OEISFunction`, `OEISExport`, `OEISbFile`, `OEISData`, `OEISSearch`,
 `OEISRelated`, `OEISGraph`, `OEISRandom`, `OEISCode`, `OEISUpdateStore`,
-`OEISSequence`,
-and `OEISCitation`/`Dataset`-style use built on top of any of these.
+`OEISSequence`, and `OEISCitation`/`Dataset`-style use built on top of any of these.
 Mathics3's `Import` doesn't fetch live URLs
 (`Import["https://...", "RawJSON"]` returns `$Failed`), and `RunProcess` -- the `curl` fallback
 `OEIS.m` uses when Mathematica's own HTTP client is broken -- isn't
@@ -93,7 +96,7 @@ but no real sequence data ever comes back. `VerificationTest`/
 (see [Testing](#testing) for the hand-ported offline-only mirror CI uses).
 
 In short: Mathics3 is useful for exploring the package's pure
-ID-validation/URL-building logic, or for a license-free CI check, but
+offline logic, or for a license-free CI check, but
 not as a substitute for a real Wolfram Engine if you actually want OEIS
 data. For that, use a licensed `wolframscript`/Mathematica/Wolfram
 Engine -- any of the [Install](#install) methods above.
@@ -103,7 +106,7 @@ Engine -- any of the [Install](#install) methods above.
 A full walkthrough with real, verified output is available at
 [mathopentools.github.io/OEIS-Mathematica](https://mathopentools.github.io/OEIS-Mathematica/)
 and as a [Function Index](https://mathopentools.github.io/OEIS-Mathematica/functions.html).
-The runnable, plain-script source for that tutorial is [test/OEISTutorial.wl](test/OEISTutorial.wl):
+A runnable script with most of its examples is [test/OEISTutorial.wl](test/OEISTutorial.wl):
 
 ```
 wolframscript -file test/OEISTutorial.wl
@@ -142,6 +145,7 @@ OEISImport["A000045", "Description"]
 
 ## Main functions
 
+- OEISServerURL
 - OEISTotalNumberOfSequences
 - OEISValidateIDQ
 - OEISImport
@@ -169,14 +173,14 @@ for full signatures, options and links to each reference page.
 
 ```
 wolframscript -file Tests/RunTests.wls            # everything, incl. live OEIS API calls
-wolframscript -file Tests/RunTests.wls --offline   # ID validation / URL building only
+wolframscript -file Tests/RunTests.wls --offline   # only those that do not need the live OEIS
 ```
 
-CI (`.github/workflows/mathics-offline.yml`) runs the ID-validation/URL-building
-subset on every push and pull request using [Mathics3](https://mathics.org), a
+CI (`.github/workflows/mathics-offline.yml`) runs an offline subset
+(IDs, URLs, parsing and author names) on every push and pull request using [Mathics3](https://mathics.org), a
 free, open-source Wolfram Language implementation, so it needs no Wolfram
-Engine license. It runs `Tests/OfflineTests.mathics.wls`, a hand-ported mirror
-of `Tests/OfflineTests.wlt` (Mathics3 doesn't implement `VerificationTest`/
+Engine license. It runs `Tests/OfflineTests.mathics.wls`, a hand-ported version of
+part of `Tests/OfflineTests.wlt` (Mathics3 doesn't implement `VerificationTest`/
 `TestReport` or the live JSON API path, so the real `.wlt` suite and anything
 network-dependent still needs a licensed `wolframscript` to run, e.g. locally
 or in your own CI with `WOLFRAMSCRIPT_ENTITLEMENTID` configured).
@@ -206,7 +210,7 @@ GitHub web UI) after cutting the release.
 
 - Paclet source: `PacletInfo.wl`, `Kernel/`
 - Backward-compatible loader: `OEIS.m`
-- Documentation: `README.md`, [GitHub Pages tutorial](https://mathopentools.github.io/OEIS-Mathematica/), `Documentation/`
+- Documentation: `README.md`, [GitHub Pages tutorial](https://mathopentools.github.io/OEIS-Mathematica/), `Documentation/`, `Handbook/`
 - Tests: `Tests/`
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - License: [LICENSE](LICENSE)

@@ -1,6 +1,6 @@
 # Step-by-Step Tutorial
 
-Every example below was run against the live OEIS JSON API with `wolframscript` — the printed output is real, not illustrative. The runnable source lives at [test/OEISTutorial.wl](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/test/OEISTutorial.wl) and doubles as an integration test:
+Every example below was run against the live OEIS JSON API with `wolframscript` — the printed output is real, not illustrative. A runnable script with most of them lives at [test/OEISTutorial.wl](https://github.com/MathOpenTools/OEIS-Mathematica/blob/main/test/OEISTutorial.wl) and doubles as an integration test:
 
 ```sh
 wolframscript -file test/OEISTutorial.wl
@@ -12,7 +12,7 @@ wolframscript -file test/OEISTutorial.wl
 Needs["OEIS`"]
 ```
 
-Or place `OEIS.m` on your `$Path`, or `Get` it directly with `Get["/path/to/OEIS.m"]`.
+This works once the paclet is installed. From a clone, `Get` the file directly with `Get["/path/to/OEIS-Mathematica/OEIS.m"]`.
 
 ## Validate an OEIS identifier
 
@@ -74,7 +74,7 @@ Link-2: https://oeis.org/b000045.txt
 Help Added: True
 Loaded data from bFile: True
 Loaded data from Sequence: False
-Data available: Table of n, A000045(n) for n=0..40
+Data available: Table of n, A000045(n) for n=0..2000
 ```
 
 ```wl

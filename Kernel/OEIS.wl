@@ -108,7 +108,7 @@ OEISSequence::usage =
   "OEISSequence[ID][\"Property\"] accesses \"Values\", \"Data\", " <>
   "\"Plot\", \"Description\", \"Author\", \"Date\", \"Offset\", " <>
   "\"Formula\", \"Keywords\", \"References\", \"Related\", " <>
-  "\"Citation\", \"URL\" or \"Entry\".";
+  "\"Graph\", \"Citation\", \"URL\" or \"Entry\".";
 OEISCode::usage =
   "OEISCode[ID] returns the Mathematica program OEIS lists for ID, " <>
   "as a string, without running it.\n" <>

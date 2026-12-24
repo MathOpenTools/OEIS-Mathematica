@@ -18,7 +18,7 @@ PacletInstall["/path/to/OEIS-3.2.0.paclet"]
 Needs["OEIS`"]
 ```
 
-## Option B — From a local clone, without installing
+## Option B — From a local clone, without installing (WL 12.1+)
 
 ```wl
 PacletDirectoryLoad["/path/to/OEIS-Mathematica"]

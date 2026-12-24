@@ -9,6 +9,7 @@ The package exposes utilities to retrieve sequence descriptions, values, authors
 - Access to OEIS sequence metadata through the **official JSON API** — no HTML scraping.
 - Compatible with **Wolfram Language 11, 13 and 14** (the paclet installs from its URL on 12.1+, and from the downloaded file on 11.2).
 - **One network fetch per sequence per session**, however many pieces of data you ask for: every lookup is routed through a single, session-memoized `OEISRequest`.
+- An optional **store on disk**, so that later sessions do not download the same sequences again.
 - **Search** OEIS by free text or by a sequence of numbers, not just by ID.
 - A lazy **`OEISSequence`** object with `Plot`, `Values`, `Formula`, `Keywords` and more as properties.
 - `OEISbFile` can use a locally defined `id[n_] := ...` to compute b-file terms *beyond* what OEIS has published — documented on the package's [OEIS wiki page](https://oeis.org/wiki/User:Enrique_P%C3%A9rez_Herrero/OEIS_Package).
@@ -24,7 +25,10 @@ The repository ships as an installable Wolfram Language **paclet** (`PacletInfo.
 |---|---|
 | `PacletInfo.wl`, `Kernel/` | Paclet source |
 | `OEIS.m` | Backward-compatible loader for the legacy `Get[...]` workflow |
-| `README.md`, `docs/` | Documentation and this handbook's source material |
+| `README.md`, `docs/` | README and the web tutorial and function index |
+| `Handbook/` | Quarto sources of this handbook |
+| `Documentation/` | Mathematica help: guide, tutorial and one page per function |
+| `DevTools/` | Scripts that build the paclet and the help pages |
 | `Tests/`, `test/` | `VerificationTest` suite and the runnable plain-script tutorial |
 | `Benchmarks/` | Timing of the package's core operations |
 | `CHANGELOG.md` | Version history |

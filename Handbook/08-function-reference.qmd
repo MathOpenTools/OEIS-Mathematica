@@ -1,6 +1,6 @@
 # Function Reference {#sec-function-reference}
 
-Every public symbol OEIS.m exports, alphabetically. Each links to its generated reference notebook with runnable examples, under [Documentation/English/ReferencePages/Symbols](https://github.com/MathOpenTools/OEIS-Mathematica/tree/master/Documentation/English/ReferencePages/Symbols).
+Every public symbol OEIS.m exports, alphabetically. Each links to its generated reference notebook with runnable examples, under [Documentation/English/ReferencePages/Symbols](https://github.com/MathOpenTools/OEIS-Mathematica/tree/main/Documentation/English/ReferencePages/Symbols).
 
 ```{=latex}
 \footnotesize
@@ -8,7 +8,7 @@ Every public symbol OEIS.m exports, alphabetically. Each links to its generated 
 
 | Function | Signature | Summary |
 |---|---|---|
-| `OEISbFile` | `OEISbFile[id, VMax, filename]` | Writes a b-file for `id(n)` up to VMax. Uses a locally predefined `id[n_] := ...` when present; otherwise falls back to published OEIS data. |
+| `OEISbFile` | `OEISbFile[id, VMax, filename]` | Writes a b-file for `id(n)` up to VMax. Uses a locally predefined `id[n_] := ...` when present; otherwise falls back to published OEIS data. `filename` is optional; an omitted or bare filename is written next to the current notebook. |
 | `OEISCitation` | `OEISCitation[id, format]` | A citation string for id in `"BibTeX"` or `"Wiki"` format, without writing to a file. |
 | `OEISClearStore` | `OEISClearStore[]` / `OEISClearStore[id]` | Deletes the files of the store, or only those of `id` (or of a list of IDs), and returns how many. Other files of the directory are not touched. |
 | `OEISCode` | `OEISCode[id, opts]` | Returns OEIS's own Mathematica program for id, without running it; `Define -> True` runs that third-party code and defines it under the name id. Options: `Define`, `Output`. |
@@ -23,7 +23,7 @@ Every public symbol OEIS.m exports, alphabetically. Each links to its generated 
 | `OEISSequence` | `OEISSequence[id][property]` | A lazy object wrapping one ID; nothing is fetched until a property is accessed. See @sec-structured-data. |
 | `OEISServerURL` | `OEISServerURL` | The base URL used to build every OEIS request (`"https://oeis.org/"`). |
 | `OEISStoreInfo` | `OEISStoreInfo[]` | Lists the files of the store as Associations (`"ID"`, `"File"`, `"Date"`, `"Bytes"`, `"Expired"`), e.g. for `Dataset[OEISStoreInfo[]]`. |
-| `OEISTotalNumberOfSequences` | `OEISTotalNumberOfSequences[]` | An estimate of how many sequences OEIS currently contains, by checking connectivity. Option: `URL`. |
+| `OEISTotalNumberOfSequences` | `OEISTotalNumberOfSequences[]` | An estimate of how many sequences OEIS contains: the highest A-number in use, asked once per session. Option: `URL` (`False` never connects). |
 | `OEISUpdateStore` | `OEISUpdateStore[id]` | Downloads the entry of id again, and its b-file if it was in use, instead of the copy kept for the session or in the store. If OEIS does not answer, the copy stays. |
 | `OEISURL` | `OEISURL[id, opts]` | Builds a sequence URL, or its b-file URL with `bFile -> True`. Options: `URL`, `bFile`. |
 | `OEISUseStore` | `OEISUseStore[dir]` | Keeps on disk the entries and b-files downloaded from now on, and reads them from there, also in later sessions. Without `dir`, in the user directory of Mathematica; `OEISUseStore[None]` stops using it. Option: `MaxAge`, the days after which a copy is downloaded again (30). |

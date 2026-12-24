@@ -6,11 +6,11 @@
 # Everything, including live OEIS API calls
 wolframscript -file Tests/RunTests.wls
 
-# Offline only: ID validation / URL building
+# Offline only: everything that does not need the live OEIS
 wolframscript -file Tests/RunTests.wls --offline
 ```
 
-CI (`.github/workflows/mathics-offline.yml`) runs the ID-validation/URL-building subset on every push and pull request using [Mathics3](https://mathics.org), a free, open-source Wolfram Language implementation, so it needs no Wolfram Engine license. It runs `Tests/OfflineTests.mathics.wls`, a hand-ported mirror of `Tests/OfflineTests.wlt` (Mathics3 doesn't implement `VerificationTest`/`TestReport` or the live JSON API path, so the real `.wlt` suite and anything network-dependent still needs a licensed `wolframscript` to run).
+CI (`.github/workflows/mathics-offline.yml`) runs an offline subset (IDs, URLs, parsing and author names) on every push and pull request using [Mathics3](https://mathics.org), a free, open-source Wolfram Language implementation, so it needs no Wolfram Engine license. It runs `Tests/OfflineTests.mathics.wls`, a hand-ported version of part of `Tests/OfflineTests.wlt` (Mathics3 doesn't implement `VerificationTest`/`TestReport` or the live JSON API path, so the real `.wlt` suite and anything network-dependent still needs a licensed `wolframscript` to run).
 
 ## Benchmarks
 

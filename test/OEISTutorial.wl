@@ -60,4 +60,16 @@ Print[{VertexCount[g], EdgeCount[g]}];
 Print["\n12) A random sequence"];
 Print[Keys[OEIS`OEISRandom[]]];
 
+Print["\n13) The Mathematica program OEIS lists, without running it"];
+Print[OEIS`OEISCode["A000108"]];
+
+Print["\n14) Keep a copy on disk"];
+storeDir = CreateDirectory[];
+OEIS`OEISUseStore[storeDir];
+OEIS`OEISImport["A000045", "Description"];
+Print[#["ID"] & /@ OEIS`OEISStoreInfo[]];
+Print["Files deleted: ", OEIS`OEISClearStore[]];
+OEIS`OEISUseStore[None];
+DeleteDirectory[storeDir];
+
 Print["\nTutorial completed."];

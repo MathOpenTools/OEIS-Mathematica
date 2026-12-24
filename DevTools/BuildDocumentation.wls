@@ -365,14 +365,18 @@ tutorialInputs = {
   "OEISCitation[\"A000045\", \"Wiki\"]",
   "Keys[OEISData[\"A000045\"]]",
   "seq = OEISSequence[\"A000045\"]; seq[\"Values\"][[1 ;; 10]]",
-  "seq[\"Keywords\"]"
+  "seq[\"Keywords\"]",
+  "OEISCode[\"A000108\"]",
+  "OEISUseStore[FileNameJoin[{$TemporaryDirectory, \"oeis-tutorial\"}]]; OEISImport[\"A000045\", \"Description\"]; #[\"ID\"] & /@ OEISStoreInfo[]",
+  "OEISClearStore[]",
+  "OEISUseStore[None]"
 };
 tutorialPairs = RunExample /@ tutorialInputs;
 
 tutorialNb = Notebook[
   Flatten[{
     Cell["OEIS Package: A Tutorial", "Title"],
-    Cell["Every example on this page was executed live against the real OEIS JSON API -- the output shown is real, not illustrative. The runnable, plain-script version of this tutorial is test/OEISTutorial.wl.", "Text"],
+    Cell["Every example on this page was executed live against the real OEIS JSON API -- the output shown is real, not illustrative. A runnable script with most of these examples is test/OEISTutorial.wl.", "Text"],
 
     Cell["Load the package", "Section"],
     Cell["Loading the package puts every OEISXXX function on $ContextPath.", "Text"],
@@ -412,6 +416,14 @@ tutorialNb = Notebook[
     Cell["The OEISSequence object", "Section"],
     Cell["OEISSequence[id] is a lazy object wrapping one ID: nothing is fetched until a property is accessed. seq[\"Values\"] gives just the a(n) values (unlike \"Data\", which pairs them with n); seq[\"Keywords\"] gives OEIS's own classification keywords. Other properties: \"Plot\", \"Formula\", \"References\", \"Related\", \"Graph\", \"Citation\", \"URL\", \"Entry\".", "Text"],
     StepCells[tutorialPairs[[16 ;; 17]]],
+
+    Cell["Reuse the Mathematica code of OEIS", "Section"],
+    Cell["OEISCode[id] returns the Mathematica program OEIS lists for id, as a string, without running it. It is third-party, community-submitted code: read it before running it. Define -> True runs it and defines it under the name id.", "Text"],
+    StepCells[{tutorialPairs[[18]]}],
+
+    Cell["Keep a copy on disk", "Section"],
+    Cell["OEISUseStore[] keeps the entries and b-files on disk, in the user directory of Mathematica, so that later sessions do not download them again. This example uses a temporary directory. A copy lasts 30 days (MaxAge); OEISUpdateStore[id] downloads a sequence again at once.", "Text"],
+    StepCells[tutorialPairs[[19 ;; 21]]],
 
     Cell["See Also", "Section"],
     Cell["The OEIS Package guide page lists every function with a one-line description.", "Text"]

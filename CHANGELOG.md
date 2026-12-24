@@ -92,6 +92,9 @@ All notable changes to this project are documented here. The format follows
   working-directory-relative behavior is unchanged.
 
 ### Changed
+- Documentation reviewed against the live OEIS: the tutorials show the
+  current output, and the tutorial notebook and script cover `OEISCode` and
+  the store on disk.
 - REUSE 3.3: SPDX headers (GPL-3.0-or-later; MathOpenTools as
   organization, Enrique Pérez Herrero as copyright holder) in every file
   that takes comments, `REUSE.toml` for notebooks and documents and the
